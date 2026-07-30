@@ -130,3 +130,13 @@ cd backend && mvn test
 ## License
 
 Add a license that matches your institution or organization before distributing the project.
+
+## Screenshots
+
+A quick preview of the CampusConnect interface.
+
+<p align="center">
+  <img src="docs/screenshots/preview.png" alt="CampusConnect Preview" width="1000">
+</p>
+
+> The preview showcases the Login page, Dashboard, AI Assistant, Resource Center, Notice Board, Timetable, and other core modules.
