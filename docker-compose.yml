@@ -1,12 +1,12 @@
 services:
   mysql:
     image: mysql:8.4
-    container_name: gpmitconnect-mysql
+    container_name: campusconnect-mysql
     environment:
-      MYSQL_DATABASE: gpmitconnect
+      MYSQL_DATABASE: campusconnect
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_USER: gpmitconnect
-      MYSQL_PASSWORD: gpmitconnect
+      MYSQL_USER: campusconnect
+      MYSQL_PASSWORD: campusconnect
     ports:
       - "3306:3306"
     volumes:
@@ -20,13 +20,13 @@ services:
   backend:
     build:
       context: ./backend
-    container_name: gpmitconnect-backend
+    container_name: campusconnect-backend
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/gpmitconnect?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
-      DB_USERNAME: gpmitconnect
-      DB_PASSWORD: gpmitconnect
+      DB_URL: jdbc:mysql://mysql:3306/campusconnect?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: campusconnect
+      DB_PASSWORD: campusconnect
       DB_DRIVER: com.mysql.cj.jdbc.Driver
-      JWT_SECRET: gpmitconnect-super-secret-jwt-key-for-demo-please-change
+      JWT_SECRET: campusconnect-super-secret-jwt-key-for-demo-please-change
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost
     ports:
@@ -38,7 +38,7 @@ services:
   frontend:
     build:
       context: ./frontend
-    container_name: gpmitconnect-frontend
+    container_name: campusconnect-frontend
     ports:
       - "3000:80"
     depends_on:

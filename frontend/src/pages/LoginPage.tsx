@@ -67,7 +67,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [loginForm, setLoginForm] = useState({
-    email: 'student@gpmitconnect.edu',
+    email: 'student@example.edu',
     password: 'student123',
   })
   const [registerForm, setRegisterForm] = useState<RegisterFormState>({
@@ -76,7 +76,7 @@ export function LoginPage() {
     password: '',
     confirmPassword: '',
     role: 'STUDENT',
-    yearOfStudy: 'Final Year',
+    yearOfStudy: 'Year 1',
     division: 'B',
     phoneNumber: '',
   })
@@ -142,14 +142,14 @@ export function LoginPage() {
           <div>
             <BrandMark className="mb-8" />
             <p className="text-[0.66rem] uppercase tracking-[0.38em] text-amber-300/90">
-              Final Year Diploma Project
+              Campus management platform
             </p>
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-[-0.06em] text-white md:text-5xl xl:text-6xl">
               Smart student portal for academics, communication, and campus life.
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 md:text-[1.02rem]">
-              GPM IT Connect brings the Information Technology Department into one clean digital
-              workspace built for students, faculty, coordinators, and the HOD.
+              CampusConnect brings your institution into one clean digital workspace built for
+              students, faculty, department leads, and administrators.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-2">
@@ -180,9 +180,9 @@ export function LoginPage() {
 
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400">IT seats</p>
-                <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-white">120+</p>
-                <p className="mt-1 text-sm text-slate-400">Regular and minority shift intake</p>
+                <p className="text-xs uppercase tracking-[0.28em] text-slate-400">Flexible structure</p>
+                <p className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-white">Any campus</p>
+                <p className="mt-1 text-sm text-slate-400">Adaptable to your academic structure</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-xs uppercase tracking-[0.28em] text-slate-400">Security</p>
@@ -205,7 +205,7 @@ export function LoginPage() {
                 </p>
                 <p className="mt-1 text-sm text-slate-400">Tap any card to autofill a login</p>
               </div>
-              <span className="portal-badge">Ready for exhibition</span>
+              <span className="portal-badge">Ready to configure</span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -249,7 +249,7 @@ export function LoginPage() {
           <div className="mb-6">
             <span className="portal-accent-badge">Secure portal access</span>
             <h2 className="mt-4 text-3xl font-semibold tracking-[-0.05em] text-white">
-              Join the GPM portal
+              Join CampusConnect
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-400">
               Sign in with a demo account or create a new department profile.
@@ -305,8 +305,8 @@ export function LoginPage() {
               <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <p className="text-sm font-medium text-white">Why this portal stands out</p>
                 <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Built as a premium college dashboard with attendance, notices, timetable,
-                  project repository, placement updates, and AI assistance in one place.
+                  A connected campus workspace with attendance, notices, timetables, resources,
+                  opportunity updates, and AI assistance in one place.
                 </p>
               </div>
             </form>

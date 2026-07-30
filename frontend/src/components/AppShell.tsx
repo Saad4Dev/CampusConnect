@@ -30,6 +30,7 @@ import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
 import { cn } from '../lib/cn'
 import { formatRole } from '../lib/format'
+import { institution } from '../lib/institution'
 
 const navItems = [
   { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -65,7 +66,7 @@ function SidebarContent({
   const { user, logout } = useAuth()
 
   const initials = useMemo(() => {
-    const raw = user?.fullName?.trim() || 'GPM Student'
+    const raw = user?.fullName?.trim() || 'CampusConnect Student'
     return raw
       .split(' ')
       .filter(Boolean)
@@ -104,7 +105,7 @@ function SidebarContent({
           {!compact ? (
             <div className="min-w-0">
               <p className="truncate text-base font-semibold text-white">
-                {user?.fullName || 'Saad Shaikh'}
+                {user?.fullName || 'Sample Student'}
               </p>
               <p className="truncate text-sm text-slate-400">{user?.email}</p>
             </div>
@@ -114,7 +115,7 @@ function SidebarContent({
           <>
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="portal-accent-badge">{formatRole(user?.role ?? 'STUDENT')}</span>
-              <span className="portal-badge">{user?.department ?? 'IT Department'}</span>
+              <span className="portal-badge">{user?.department ?? 'Department'}</span>
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-400">
               A role-based student portal for academics, communication, and career readiness.
@@ -295,7 +296,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <div className="min-w-0 flex-1">
             <p className="text-[0.65rem] uppercase tracking-[0.34em] text-amber-300/90">
-              Government Polytechnic Mumbai · Information Technology Department
+              {institution.name} · {institution.tagline}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-white">

@@ -86,7 +86,7 @@ export function ProfilePage() {
                   <Typography color="text.secondary">{user?.email}</Typography>
                   <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: 'wrap' }}>
                     <Chip label={formatRole(user?.role ?? 'STUDENT')} color="secondary" />
-                    <Chip label={user?.department ?? 'Information Technology'} variant="outlined" />
+                    <Chip label={user?.department ?? 'General Studies'} variant="outlined" />
                   </Stack>
                 </Box>
               </Stack>

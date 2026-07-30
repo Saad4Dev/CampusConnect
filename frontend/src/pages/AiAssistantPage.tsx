@@ -28,8 +28,8 @@ import type { AiAnswer } from '../types'
 const promptSuggestions = [
   'Explain cloud computing in simple words.',
   'Generate a Java program for linked list insertion.',
-  'Summarize DBMS notes for viva.',
-  'Create 10 viva questions for Spring Boot.',
+  'Summarize these database notes.',
+  'Create 10 revision questions for Spring Boot.',
 ]
 
 type ChatMessage = {
@@ -61,8 +61,6 @@ function TypewriterText({ text, speed = 14 }: { text: string; speed?: number }) 
   const [done, setDone] = useState(false)
 
   useEffect(() => {
-    setDisplayed('')
-    setDone(false)
     if (!text) return
     let i = 0
     const interval = setInterval(() => {
@@ -103,7 +101,7 @@ export function AiAssistantPage() {
       id: 1,
       role: 'assistant',
       content:
-        'Hi! I can explain topics, generate programs, summarize notes, and create viva questions for your IT subjects.',
+        'Hi! I can explain topics, generate programs, summarize notes, and create revision questions for your courses.',
       timestamp: new Date().toISOString(),
     },
   ])
@@ -181,8 +179,8 @@ export function AiAssistantPage() {
     <Stack spacing={3}>
       <PageHeader
         eyebrow="AI academic assistant"
-        title="Chat with GPM AI"
-        description="A premium Gemini-style assistant for explanations, code samples, summaries, and viva prep."
+        title="Chat with CampusConnect AI"
+        description="An assistant for explanations, code samples, summaries, and revision support."
         chips={
           <>
             <span className="portal-accent-badge">Gemini-ready</span>
@@ -289,7 +287,7 @@ export function AiAssistantPage() {
 
         <Grid size={{ xs: 12, lg: 9 }}>
           <Panel
-            title="GPM AI workspace"
+            title="CampusConnect AI workspace"
             subtitle={
               result?.liveModel ? 'Live Gemini response' : 'Chat-friendly interface with a premium look'
             }
@@ -305,7 +303,7 @@ export function AiAssistantPage() {
                 <div>
                   <p className="text-sm font-semibold text-white">ChatGPT-style assistant</p>
                   <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
-                    Ask for notes, code, summaries, and viva prep
+                    Ask for notes, code, summaries, and revision support
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -318,7 +316,7 @@ export function AiAssistantPage() {
                           id: Date.now(),
                           role: 'assistant',
                           content:
-                            'Hi! I can explain topics, generate programs, summarize notes, and create viva questions for your IT subjects.',
+                            'Hi! I can explain topics, generate programs, summarize notes, and create revision questions for your courses.',
                           timestamp: new Date().toISOString(),
                         },
                       ])
@@ -352,10 +350,10 @@ export function AiAssistantPage() {
                       {message.role === 'user' ? (
                         <p className="whitespace-pre-wrap text-sm leading-7">{message.content}</p>
                       ) : (
-                        <TypewriterText text={message.content} speed={12} />
+                        <TypewriterText key={message.id} text={message.content} speed={12} />
                       )}
                       <div className="mt-2 flex items-center justify-between gap-3 text-[0.65rem] uppercase tracking-[0.24em] text-slate-400">
-                        <span>{message.role === 'user' ? 'You' : 'GPM AI'}</span>
+                        <span>{message.role === 'user' ? 'You' : 'CampusConnect AI'}</span>
                         <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                     </div>

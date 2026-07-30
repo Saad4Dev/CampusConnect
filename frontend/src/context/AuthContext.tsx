@@ -23,8 +23,8 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
-const TOKEN_KEY = 'gpmitconnect_token'
-const USER_KEY = 'gpmitconnect_user'
+const TOKEN_KEY = 'campusconnect_token'
+const USER_KEY = 'campusconnect_user'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(localStorage.getItem(TOKEN_KEY))

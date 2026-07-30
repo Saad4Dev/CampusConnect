@@ -10,11 +10,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.gpmitconnect</groupId>
+    <groupId>com.campusconnect</groupId>
     <artifactId>backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>gpmitconnect-backend</name>
-    <description>Backend API for GPM IT Connect</description>
+    <name>campusconnect-backend</name>
+    <description>Backend API for CampusConnect</description>
 
     <properties>
         <java.version>21</java.version>

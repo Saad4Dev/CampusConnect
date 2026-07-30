@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Alert,
@@ -270,16 +270,6 @@ export function AttendancePage() {
   const [submittingBulk, setSubmittingBulk] = useState(false)
   const [markMode, setMarkMode] = useState<'single' | 'bulk'>('single')
 
-  useEffect(() => {
-    if (students.length > 0) {
-      const initialMap: Record<number, { status: 'PRESENT' | 'ABSENT' | 'LATE', remarks: string }> = {}
-      for (const student of students) {
-        initialMap[student.id] = { status: 'PRESENT', remarks: '' }
-      }
-      setStudentStatuses(initialMap)
-    }
-  }, [students])
-
   const presentCount = useMemo(
     () => Object.values(studentStatuses).filter((s) => s.status === 'PRESENT').length,
     [studentStatuses],
@@ -342,7 +332,7 @@ export function AttendancePage() {
     }))
   }
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true)
     setError('')
     try {
@@ -360,7 +350,13 @@ export function AttendancePage() {
       setAnalytics(results[1].data as AttendanceSummary[])
 
       if (canManage) {
-        setStudents(results[2].data as UserProfile[])
+        const loadedStudents = results[2].data as UserProfile[]
+        const initialStatuses: Record<number, { status: 'PRESENT' | 'ABSENT' | 'LATE', remarks: string }> = {}
+        for (const student of loadedStudents) {
+          initialStatuses[student.id] = { status: 'PRESENT', remarks: '' }
+        }
+        setStudents(loadedStudents)
+        setStudentStatuses(initialStatuses)
         setSubjects(results[3].data as Subject[])
       }
     } catch {
@@ -368,13 +364,11 @@ export function AttendancePage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [canManage])
 
-  /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
   useEffect(() => {
     void load()
-  }, [canManage])
-  /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
+  }, [load])
 
   const markAttendance = async () => {
     try {

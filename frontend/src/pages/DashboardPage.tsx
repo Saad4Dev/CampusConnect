@@ -161,7 +161,7 @@ export function DashboardPage() {
   return (
     <Stack spacing={3}>
       <PageHeader
-        eyebrow="Government Polytechnic Mumbai"
+        eyebrow="Your Institution"
         title="Department pulse at a glance"
         description="Track academics, communication, and career opportunities from one polished dashboard."
         chips={
