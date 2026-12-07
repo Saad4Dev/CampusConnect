@@ -1,610 +1,398 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Alert, Button, Chip, Grid, Stack, Typography } from '@mui/material'
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  BadgeCheck,
-  BellRing,
-  BookOpen,
-  BriefcaseBusiness,
+  ArrowUpRight,
   CalendarDays,
-  CircleGauge,
-  Sparkles,
-  UserRound,
-  Layers3,
-  LibraryBig,
-  ChartColumnBig,
-} from 'lucide-react'
-
-import { MetricCard } from '../components/MetricCard'
-import { PageHeader } from '../components/PageHeader'
-import { Panel } from '../components/Panel'
-import { api } from '../lib/api'
-import { formatDate, formatDateTime, humanize } from '../lib/format'
-import type { DashboardSummary } from '../types'
-
-const campusEvents = [
-  {
-    title: 'Industrial Visit',
-    date: '24 Jun 2026',
-    note: 'Site visit with report submission and certificate tracking.',
-  },
-  {
-    title: 'Tech Fest',
-    date: '30 Jun 2026',
-    note: 'Project showcase, quiz rounds, and intra-department competitions.',
-  },
-  {
-    title: 'Placement Drive',
-    date: '07 Jul 2026',
-    note: 'Company registration, eligibility tracking, and preparation support.',
-  },
-]
-
-function DashboardSkeleton() {
-  return (
-    <div className="space-y-6">
-      <div className="portal-card p-6 md:p-8">
-        <div className="h-4 w-40 rounded-full portal-loading-skeleton" />
-        <div className="mt-5 h-10 w-3/4 rounded-2xl portal-loading-skeleton" />
-        <div className="mt-3 h-5 w-1/2 rounded-full portal-loading-skeleton" />
-        <div className="mt-8 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="h-28 rounded-3xl portal-loading-skeleton" />
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-4">
-        <div className="h-56 rounded-[28px] portal-card portal-loading-skeleton xl:col-span-2" />
-        <div className="h-56 rounded-[28px] portal-card portal-loading-skeleton xl:col-span-1" />
-        <div className="h-56 rounded-[28px] portal-card portal-loading-skeleton xl:col-span-1" />
-      </div>
-    </div>
-  )
-}
-
+  Check,
+  Clock3,
+  BookOpen,
+  GraduationCap,
+  BriefcaseBusiness,
+  Bell,
+  Plus,
+  Users,
+} from "lucide-react";
+import { api } from "../lib/api";
+import { useAuth } from "../context/AuthContext";
+import { usePersistentState } from "../lib/storage";
+import { formatDate, humanize } from "../lib/format";
+import type { AttendanceSummary, DashboardSummary } from "../types";
 export function DashboardPage() {
-  const [summary, setSummary] = useState<DashboardSummary | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
+  const { user } = useAuth();
+  const [summary, setSummary] = useState<DashboardSummary | null>(null),
+    [analytics, setAnalytics] = useState<AttendanceSummary[]>([]),
+    [error, setError] = useState("");
+  const [period, setPeriod] = useState("semester");
+  const [tasks, setTasks] = usePersistentState<
+    Array<{ id: number; title: string; done: boolean }>
+  >(`campusconnect_tasks_${user?.id}`, [
+    { id: 1, title: "Review database normalization notes", done: false },
+    { id: 2, title: "Prepare project presentation", done: false },
+    { id: 3, title: "Update internship portfolio", done: true },
+  ]);
+  const [task, setTask] = useState("");
   useEffect(() => {
-    const load = async () => {
-      try {
-        const { data } = await api.get<DashboardSummary>('/dashboard/summary')
-        setSummary(data)
-      } catch {
-        setError('Unable to load the dashboard right now.')
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    void load()
-  }, [])
-
-  const liveLecture = useMemo(() => {
-    if (!summary || !summary.todaysSchedule) return null
-    const now = new Date()
-    const currentMinutes = now.getHours() * 60 + now.getMinutes()
-
-    for (const lecture of summary.todaysSchedule) {
-      try {
-        const [startStr, endStr] = lecture.slot.split(' - ')
-        const [startH, startM] = startStr.split(':').map(Number)
-        const [endH, endM] = endStr.split(':').map(Number)
-        const startMinutes = startH * 60 + startM
-        const endMinutes = endH * 60 + endM
-
-        if (currentMinutes >= startMinutes && currentMinutes < endMinutes) {
-          const progress = ((currentMinutes - startMinutes) / (endMinutes - startMinutes)) * 100
-          const minutesLeft = endMinutes - currentMinutes
-          return {
-            ...lecture,
-            progress,
-            minutesLeft,
-          }
-        }
-      } catch {
-        // Ignore
-      }
-    }
-    return null
-  }, [summary])
-
-  const nextLecture = useMemo(() => {
-    if (!summary || !summary.todaysSchedule) return null
-    const now = new Date()
-    const currentMinutes = now.getHours() * 60 + now.getMinutes()
-
-    let closest = null
-    let minDiff = Infinity
-
-    for (const lecture of summary.todaysSchedule) {
-      try {
-        const [startStr] = lecture.slot.split(' - ')
-        const [startH, startM] = startStr.split(':').map(Number)
-        const startMinutes = startH * 60 + startM
-
-        const diff = startMinutes - currentMinutes
-        if (diff > 0 && diff < minDiff) {
-          minDiff = diff
-          closest = {
-            ...lecture,
-            minutesToStart: diff,
-          }
-        }
-      } catch {
-        // Ignore
-      }
-    }
-    return closest
-  }, [summary])
-
-  if (loading) {
-    return <DashboardSkeleton />
-  }
-
-  if (error || !summary) {
+    Promise.all([
+      api.get<DashboardSummary>("/dashboard/summary"),
+      api.get<AttendanceSummary[]>("/attendance/analytics/my"),
+    ])
+      .then(([s, a]) => {
+        setSummary(s.data);
+        setAnalytics(a.data);
+      })
+      .catch(() =>
+        setError("Your overview could not load. Refresh to try again."),
+      );
+  }, [user?.id]);
+  if (error)
     return (
-      <Alert
-        severity="error"
-        sx={{ borderRadius: 3, bgcolor: 'rgba(248, 113, 113, 0.1)', color: 'inherit' }}
-      >
-        {error || 'Dashboard data is unavailable.'}
-      </Alert>
-    )
-  }
-
+      <div role="alert" className="panel-card p-6">
+        {error}
+      </div>
+    );
+  if (!summary)
+    return (
+      <div className="dashboard-loading" aria-label="Loading overview">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="portal-loading-skeleton" />
+        ))}
+      </div>
+    );
+  const staff = user?.role !== "STUDENT";
+  const stats = [
+    {
+      label: staff ? "Student attendance" : "My attendance",
+      value: `${summary.attendancePercentage}%`,
+      hint: staff ? "Across the demo student cohort" : "Semester attendance",
+      icon: GraduationCap,
+      color: "green",
+      path: "/attendance",
+    },
+    {
+      label: "Learning resources",
+      value: summary.resourceCount.toString().padStart(2, "0"),
+      hint: "Everything you need to learn",
+      icon: BookOpen,
+      color: "blue",
+      path: "/resources",
+    },
+    {
+      label: "Campus updates",
+      value: summary.noticeCount.toString().padStart(2, "0"),
+      hint: "Stay in the loop",
+      icon: Bell,
+      color: "orange",
+      path: "/notices",
+    },
+    {
+      label: "Career openings",
+      value: (summary.internshipCount + summary.placementCount)
+        .toString()
+        .padStart(2, "0"),
+      hint: "Your next chapter starts here",
+      icon: BriefcaseBusiness,
+      color: "purple",
+      path: "/opportunities",
+    },
+  ];
   return (
-    <Stack spacing={3}>
-      <PageHeader
-        eyebrow="Your Institution"
-        title="Department pulse at a glance"
-        description="Track academics, communication, and career opportunities from one polished dashboard."
-        chips={
-          <>
-            <span className="portal-accent-badge">Role: student portal</span>
-            <span className="portal-badge">Attendance {summary.attendancePercentage}%</span>
-            <span className="portal-badge">{summary.noticeCount} live notices</span>
-          </>
-        }
-        actions={
-          <>
-            <Button component={RouterLink} to="/hub" variant="outlined" startIcon={<ArrowRight size={16} />}>
-              Department hub
-            </Button>
-            <Button component={RouterLink} to="/ai-assistant" variant="contained" startIcon={<Sparkles size={16} />}>
-              AI assistant
-            </Button>
-          </>
-        }
-      />
-
-      {summary.attendancePercentage < 75 ? (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-[24px] border border-rose-500/25 bg-rose-500/5 p-5 flex items-start sm:items-center gap-4 shadow-[0_12px_40px_rgba(239,68,68,0.06)]"
-        >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-400">
-            <CircleGauge size={22} className="animate-pulse" />
+    <div className="overview-page">
+      <div className="overview-heading">
+        <div>
+          <p className="eyebrow">YOUR CAMPUS AT A GLANCE</p>
+          <h1>
+            Welcome back, {user?.fullName.split(" ")[0]}{" "}
+            <span className="wave">✦</span>
+          </h1>
+          <p>Here’s what’s happening in your corner of campus.</p>
+        </div>
+        <Link className="button-secondary" to="/timetable">
+          <CalendarDays size={16} />
+          {new Date().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
+        </Link>
+      </div>
+      <section className="welcome-banner">
+        <div className="banner-content">
+          <span className="banner-tag">
+            <span className="online-dot" /> THE NEXT CHAPTER IS YOURS
+          </span>
+          <h2>
+            Big ideas.
+            <br />
+            Even bigger possibilities.
+          </h2>
+          <p>
+            A place to learn, connect, and make your mark.
+            <br className="desktop-only" /> Let’s make this semester count.
+          </p>
+          <Link className="button-primary" to="/hub">
+            Explore your campus <ArrowUpRight size={17} />
+          </Link>
+        </div>
+        <div className="campus-art" aria-hidden="true">
+          <div className="art-orbit orbit-one" />
+          <div className="art-orbit orbit-two" />
+          <div className="art-spark spark-one">✦</div>
+          <div className="art-spark spark-two">+</div>
+          <div className="art-building">
+            <div className="building-roof">
+              <GraduationCap size={62} strokeWidth={1.2} />
+            </div>
+            <div className="building-sign">NORTHBRIDGE</div>
+            <div className="building-columns">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <span key={i} />
+              ))}
+            </div>
+            <div className="building-steps" />
           </div>
-          <div className="min-w-0">
-            <h4 className="text-base font-bold text-white leading-snug">Attendance Alert</h4>
-            <p className="text-sm text-rose-300/90 leading-relaxed mt-0.5">
-              Your overall attendance of <span className="font-extrabold text-rose-200">{summary.attendancePercentage}%</span> is currently below the mandatory 75% department requirement. Please check your subject analytics or consult your coordinator.
-            </p>
-          </div>
-        </motion.div>
-      ) : null}
-
-      {liveLecture ? (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="portal-card relative overflow-hidden p-6 border-emerald-500/25 bg-emerald-500/[0.03] shadow-[0_20px_50px_rgba(16,185,129,0.06)]"
-        >
-          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="live-badge">
-                  <span className="live-dot" />
-                  Live Now
-                </span>
-                <span className="text-xs text-slate-400">Ongoing Class</span>
-              </div>
-              <h3 className="text-2xl font-bold text-white tracking-tight">{liveLecture.title}</h3>
-              <p className="text-sm text-slate-300">
-                Time: <span className="font-semibold text-white">{liveLecture.slot}</span> · Room: <span className="font-semibold text-emerald-400">{liveLecture.room}</span> · Faculty: {liveLecture.facultyName}
-              </p>
-            </div>
-            <div className="flex flex-col items-end gap-1.5 md:min-w-[240px]">
-              <div className="flex justify-between w-full text-xs">
-                <span className="text-slate-400">Lecture Timeline</span>
-                <span className="text-emerald-400 font-semibold">{liveLecture.minutesLeft} mins remaining</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-800/80 overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-1000"
-                  style={{ width: `${liveLecture.progress}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      ) : nextLecture ? (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="portal-card relative overflow-hidden p-6 border-amber-500/25 bg-amber-500/[0.01]"
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="portal-accent-badge">Next Lecture</span>
-                <span className="text-xs text-slate-400">Starts in {nextLecture.minutesToStart} mins</span>
-              </div>
-              <h3 className="text-xl font-bold text-white tracking-tight">{nextLecture.title}</h3>
-              <p className="text-sm text-slate-300">
-                Time: <span className="font-semibold text-white">{nextLecture.slot}</span> · Room: <span className="font-semibold text-amber-300">{nextLecture.room}</span> · {nextLecture.facultyName}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-amber-300/70 uppercase tracking-widest font-bold">Today's Schedule</span>
-            </div>
-          </div>
-        </motion.div>
-      ) : null}
-
-      <motion.section
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut', delay: 0.05 }}
-        className="portal-card overflow-hidden p-6 md:p-8"
-      >
-        <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
-          <div>
-            <span className="portal-accent-badge">Welcome back, {summary.userName}</span>
-            <h2 className="mt-4 max-w-3xl text-4xl font-semibold tracking-[-0.06em] text-white md:text-5xl">
-              Department pulse at a glance
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 md:text-[1.02rem]">
-              Monitor attendance, notices, resources, timetable updates, and career opportunities
-              from one clean academic workspace.
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button component={RouterLink} to="/attendance" variant="contained">
-                Attendance overview
-              </Button>
-              <Button component={RouterLink} to="/notices" variant="outlined">
-                Recent notices
-              </Button>
-              <Button component={RouterLink} to="/resources" variant="outlined">
-                Resource center
-              </Button>
-            </div>
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400">Total classes</p>
-                <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-white">
-                  {summary.totalAttendanceEntries}
-                </p>
-                <p className="mt-1 text-sm text-slate-400">Attendance entries recorded</p>
-              </div>
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400">Resources</p>
-                <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-white">
-                  {summary.resourceCount}
-                </p>
-                <p className="mt-1 text-sm text-slate-400">Notes, manuals, and study links</p>
-              </div>
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
-                <p className="text-xs uppercase tracking-[0.28em] text-slate-400">Opportunities</p>
-                <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-white">
-                  {summary.internshipCount + summary.placementCount}
-                </p>
-                <p className="mt-1 text-sm text-slate-400">Internships and placement updates</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[0.66rem] uppercase tracking-[0.34em] text-amber-300/90">
-                  Attendance overview
-                </p>
-                <p className="mt-2 text-3xl font-semibold tracking-[-0.05em] text-white">
-                  {summary.attendancePercentage}%
-                </p>
-                <p className="mt-1 text-sm text-slate-400">Current semester health snapshot</p>
-              </div>
-
-              <div className="relative h-28 w-28 shrink-0">
-                <svg width="112" height="112" viewBox="0 0 120 120" className="-rotate-90">
-                  <defs>
-                    <linearGradient id="attendanceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#fbbf24" />
-                      <stop offset="100%" stopColor="#d97706" />
-                    </linearGradient>
-                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="3" result="blur" />
-                      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                    </filter>
-                  </defs>
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    fill="transparent"
-                    stroke="rgba(255,255,255,0.05)"
-                    strokeWidth="8"
-                  />
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    fill="transparent"
-                    stroke="url(#attendanceGrad)"
-                    strokeWidth="8"
-                    strokeDasharray={2 * Math.PI * 50}
-                    strokeDashoffset={2 * Math.PI * 50 * (1 - summary.attendancePercentage / 100)}
-                    strokeLinecap="round"
-                    filter="url(#glow)"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center">
-                    <p className="text-lg font-extrabold text-white leading-none">{summary.attendancePercentage}%</p>
-                    <p className="text-[0.55rem] uppercase tracking-[0.2em] text-amber-300 font-semibold mt-1">Present</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                <BadgeCheck className="text-amber-300" size={18} />
-                <p className="mt-2 text-sm font-medium text-white">Academic rhythm</p>
-                <p className="mt-1 text-sm text-slate-400">Classes and practicals recorded</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                <CircleGauge className="text-amber-300" size={18} />
-                <p className="mt-2 text-sm font-medium text-white">Portal status</p>
-                <p className="mt-1 text-sm text-slate-400">Live and ready for the department</p>
-              </div>
-            </div>
+          <div className="art-note">
+            <Users size={16} />
+            <span>Ideas meet opportunity.</span>
           </div>
         </div>
-      </motion.section>
-
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <MetricCard
-            label="Attendance"
-            value={`${summary.attendancePercentage}%`}
-            helper={`${summary.totalAttendanceEntries} attendance entries recorded`}
-            icon={<BadgeCheck size={22} />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <MetricCard
-            label="Notices"
-            value={summary.noticeCount}
-            helper="Important department updates available"
-            icon={<BellRing size={22} />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <MetricCard
-            label="Resources"
-            value={summary.resourceCount}
-            helper="Notes, manuals, and study links"
-            icon={<BookOpen size={22} />}
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <MetricCard
-            label="Opportunities"
-            value={summary.internshipCount + summary.placementCount}
-            helper={`${summary.internshipCount} internships and ${summary.placementCount} placements`}
-            icon={<BriefcaseBusiness size={22} />}
-          />
-        </Grid>
-      </Grid>
-
-      <Panel
-        title="Quick access"
-        subtitle="Jump to the pages most students and faculty use every day"
-      >
-        <Grid container spacing={2}>
-          {[
-            { label: 'My profile', desc: 'Manage your contact details and roles', path: '/profile', color: 'from-amber-500/10 to-amber-500/5 border-amber-300/10', icon: <UserRound className="text-amber-300" size={22} /> },
-            { label: 'Department hub', desc: 'Mini projects, alumni, forum, lost & found', path: '/hub', color: 'from-sky-500/10 to-sky-500/5 border-sky-300/10', icon: <Layers3 className="text-sky-300" size={22} /> },
-            { label: 'Attendance tracker', desc: 'Track your attendance and classes', path: '/attendance', color: 'from-emerald-500/10 to-emerald-500/5 border-emerald-300/10', icon: <ChartColumnBig className="text-emerald-300" size={22} /> },
-            { label: 'Learning resources', desc: 'Study notes, practical manuals, files', path: '/resources', color: 'from-violet-500/10 to-violet-500/5 border-violet-300/10', icon: <LibraryBig className="text-violet-300" size={22} /> },
-          ].map((item) => (
-            <Grid key={item.path} size={{ xs: 12, sm: 6, md: 3 }}>
-              <motion.div whileHover={{ y: -4 }} whileTap={{ scale: 0.985 }} className="h-full">
-                <RouterLink to={item.path} className={`flex h-full flex-col justify-between portal-card p-5 border ${item.color.split(' ')[2]} bg-gradient-to-br ${item.color.split(' ')[0]} ${item.color.split(' ')[1]}`}>
-                  <div>
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.04] border border-white/5 mb-3.5">
-                      {item.icon}
-                    </div>
-                    <h4 className="text-base font-bold text-white mb-1">{item.label}</h4>
-                    <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
-                  </div>
-                  <div className="mt-4 flex items-center justify-end text-xs font-semibold text-amber-300/80 gap-1">
-                    Open page <ArrowRight size={13} />
-                  </div>
-                </RouterLink>
-              </motion.div>
-            </Grid>
-          ))}
-        </Grid>
-      </Panel>
-
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, lg: 5 }}>
-          <Panel title="Recent Notices" subtitle="Pinned announcements stay at the top">
-            <Stack spacing={1.5}>
-              {summary.latestNotices.length > 0 ? (
-                summary.latestNotices.map((notice) => (
-                  <div key={`${notice.title}-${notice.publishedAt}`} className="list-card">
-                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                      <Chip label={humanize(notice.category)} size="small" />
-                      {notice.pinned ? <Chip label="Pinned" size="small" color="secondary" /> : null}
-                    </Stack>
-                    <Typography sx={{ mt: 1.5, fontWeight: 700, color: 'white' }}>
-                      {notice.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {formatDateTime(notice.publishedAt)}
-                    </Typography>
-                  </div>
-                ))
-              ) : (
-                <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-6 text-center text-slate-400">
-                  No notices are available yet.
-                </div>
-              )}
-            </Stack>
-          </Panel>
-        </Grid>
-
-        <Grid size={{ xs: 12, lg: 4 }}>
-          <Panel title="Today&apos;s Lectures" subtitle="Live view of lectures, labs, and reviews">
-            <Stack spacing={1.5}>
-              {summary.todaysSchedule.length > 0 ? (
-                summary.todaysSchedule.map((slot) => (
-                  <div key={`${slot.title}-${slot.slot}`} className="list-card">
-                    <div className="flex items-start gap-3">
-                      <div className="mt-1 h-2.5 w-2.5 rounded-full bg-amber-300" />
-                      <div className="min-w-0">
-                        <Typography sx={{ fontWeight: 700, color: 'white' }}>{slot.title}</Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {slot.slot} · {slot.room}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {slot.facultyName}
-                        </Typography>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-6 text-center text-slate-400">
-                  No timetable entries for today.
-                </div>
-              )}
-            </Stack>
-          </Panel>
-        </Grid>
-
-        <Grid size={{ xs: 12, lg: 3 }}>
-          <Panel title="Upcoming Openings" subtitle="Internships and placement drives">
-            <Stack spacing={1.5}>
-              {summary.topOpportunities.length > 0 ? (
-                summary.topOpportunities.map((item) => (
-                  <div key={`${item.title}-${item.company}`} className="list-card">
-                    <Chip
-                      label={humanize(item.type)}
-                      size="small"
-                      color={item.type === 'INTERNSHIP' ? 'secondary' : 'primary'}
-                    />
-                    <Typography sx={{ mt: 1.5, fontWeight: 700, color: 'white' }}>
-                      {item.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {item.company} · {item.location}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Deadline: {formatDate(item.deadline)}
-                    </Typography>
-                  </div>
-                ))
-              ) : (
-                <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-6 text-center text-slate-400">
-                  No current openings.
-                </div>
-              )}
-            </Stack>
-          </Panel>
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, lg: 8 }}>
-          <Panel title="Academic performance" subtitle="A quick dashboard of the portal’s academic health">
-            <div className="grid gap-4 md:grid-cols-3">
-              {[
-                {
-                  title: 'Attendance health',
-                  value: `${summary.attendancePercentage}%`,
-                  helper: `${summary.totalAttendanceEntries} entries tracked`,
-                  progress: summary.attendancePercentage,
-                },
-                {
-                  title: 'Notice activity',
-                  value: summary.noticeCount,
-                  helper: 'Updates available for the department',
-                  progress: Math.min(summary.noticeCount * 16, 100),
-                },
-                {
-                  title: 'Career updates',
-                  value: summary.internshipCount + summary.placementCount,
-                  helper: 'Internships and placements combined',
-                  progress: Math.min((summary.internshipCount + summary.placementCount) * 25, 100),
-                },
-              ].map((item) => (
-                <div key={item.title} className="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-medium text-white">{item.title}</p>
-                      <p className="mt-1 text-xs uppercase tracking-[0.28em] text-slate-400">
-                        {item.value}
-                      </p>
-                    </div>
-                    <CircleGauge className="text-amber-300" size={18} />
-                  </div>
-                  <div className="mt-4 h-2 rounded-full bg-white/10">
+        <span className="banner-number">01 / YOUR JOURNEY</span>
+      </section>
+      <section className="overview-stats">
+        {stats.map(({ label, value, hint, icon: Icon, color, path }) => (
+          <Link to={path} className="overview-stat" key={label}>
+            <div className="stat-top">
+              <span className={`stat-icon ${color}`}>
+                <Icon size={20} />
+              </span>
+              <ArrowUpRight size={16} />
+            </div>
+            <strong>{value}</strong>
+            <h3>{label}</h3>
+            <p>{hint}</p>
+          </Link>
+        ))}
+      </section>
+      <div className="dashboard-columns">
+        <section className="dashboard-panel attendance-panel">
+          <div className="section-heading">
+            <div>
+              <h2>Attendance overview</h2>
+              <p>A little consistency goes a long way.</p>
+            </div>
+            <select
+              aria-label="Attendance chart period"
+              value={period}
+              onChange={(e) => setPeriod(e.target.value)}
+            >
+              <option value="semester">This semester</option>
+              <option value="target">Against 75% target</option>
+            </select>
+          </div>
+          <div className="attendance-chart">
+            <div className="chart-axis">
+              <span>100%</span>
+              <span>75%</span>
+              <span>50%</span>
+              <span>25%</span>
+              <span>0%</span>
+            </div>
+            <div className="chart-bars">
+              {analytics.map((a, i) => (
+                <div
+                  className="chart-column"
+                  key={a.subject}
+                  title={`${a.subject}: ${a.presentCount} of ${a.totalClasses} classes attended (${a.percentage}%)`}
+                >
+                  <div className="chart-track">
                     <div
-                      className="h-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500"
-                      style={{ width: `${item.progress}%` }}
-                    />
+                      className={`chart-bar bar-${i}`}
+                      style={{ height: `${a.percentage}%` }}
+                    >
+                      <span>{a.percentage}%</span>
+                    </div>
+                    {period === "target" && <div className="target-line" />}
                   </div>
-                  <p className="mt-3 text-sm text-slate-400">{item.helper}</p>
+                  <span>
+                    {["DSA", "DBMS", "Networks", "Software", "Maths"][i]}
+                  </span>
                 </div>
               ))}
             </div>
-          </Panel>
-        </Grid>
-
-        <Grid size={{ xs: 12, lg: 4 }}>
-          <Panel title="Campus events" subtitle="Upcoming activities across the department">
-            <Stack spacing={1.5}>
-              {campusEvents.map((event) => (
-                <div key={event.title} className="list-card">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-white">{event.title}</p>
-                      <p className="mt-1 text-sm text-slate-400">{event.date}</p>
-                    </div>
-                    <CalendarDays className="text-amber-300" size={18} />
+          </div>
+          <div className="chart-legend">
+            <span>
+              <i />{" "}
+              {period === "target"
+                ? "Your attendance · dashed line is 75%"
+                : "Subject attendance this semester"}
+            </span>
+            <Link to="/attendance">
+              View report <ArrowRight size={14} />
+            </Link>
+          </div>
+        </section>
+        <section className="dashboard-panel schedule-panel">
+          <div className="section-heading">
+            <div>
+              <h2>Today’s schedule</h2>
+              <p>
+                {new Date().toLocaleDateString("en-IN", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                })}
+              </p>
+            </div>
+            <Link className="small-link" to="/timetable">
+              View all <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          <div className="schedule-list">
+            {summary.todaysSchedule.length ? (
+              summary.todaysSchedule.map((s, i) => (
+                <Link to="/timetable" className="schedule-item" key={s.title}>
+                  <div className="schedule-time">
+                    {s.slot.split(" – ")[0]}
+                    <small>{s.slot.split(" – ")[1]}</small>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-slate-300">{event.note}</p>
-                </div>
-              ))}
-            </Stack>
-          </Panel>
-        </Grid>
-      </Grid>
-    </Stack>
-  )
+                  <span className={`schedule-line line-${i}`} />
+                  <div>
+                    <span className="schedule-type">
+                      {i === 2 ? "PRACTICAL LAB" : "LECTURE"}
+                    </span>
+                    <h3>{s.title}</h3>
+                    <p>
+                      {s.room} <span>·</span> {s.facultyName}
+                    </p>
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <div className="empty-schedule">
+                <CalendarDays size={32} />
+                <h3>A little breathing room.</h3>
+                <p>
+                  No classes today. Browse your weekly schedule to plan ahead.
+                </p>
+                <Link to="/timetable">
+                  Open timetable <ArrowRight size={14} />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+      <div className="dashboard-columns">
+        <section className="dashboard-panel">
+          <div className="section-heading">
+            <div>
+              <h2>On the noticeboard</h2>
+              <p>Good to know. Hard to miss.</p>
+            </div>
+            <Link className="small-link" to="/notices">
+              All updates <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          {summary.latestNotices.map((n, i) => (
+            <Link to="/notices" className="notice-preview" key={n.title}>
+              <span
+                className={`notice-icon ${["orange", "blue", "purple"][i]}`}
+              >
+                <Bell size={17} />
+              </span>
+              <div>
+                <span className="preview-category">
+                  {humanize(n.category)} {n.pinned && "· Pinned"}
+                </span>
+                <h3>{n.title}</h3>
+                <p>{formatDate(n.publishedAt)}</p>
+              </div>
+              <ArrowUpRight size={16} />
+            </Link>
+          ))}
+        </section>
+        <section className="dashboard-panel">
+          <div className="section-heading">
+            <div>
+              <h2>Make room for progress</h2>
+              <p>
+                {tasks.filter((t) => t.done).length} of {tasks.length} personal
+                tasks complete
+              </p>
+            </div>
+            <Clock3 size={19} />
+          </div>
+          <div className="task-list">
+            {tasks.map((t) => (
+              <div className="task-row" key={t.id}>
+                <button
+                  className={`task-check ${t.done ? "checked" : ""}`}
+                  aria-label={`Mark ${t.title} ${t.done ? "incomplete" : "complete"}`}
+                  aria-pressed={t.done}
+                  onClick={() =>
+                    setTasks(
+                      tasks.map((a) =>
+                        a.id === t.id ? { ...a, done: !a.done } : a,
+                      ),
+                    )
+                  }
+                >
+                  {t.done && <Check size={13} />}
+                </button>
+                <span className={t.done ? "task-done" : ""}>{t.title}</span>
+                <button
+                  className="task-remove"
+                  aria-label={`Remove ${t.title}`}
+                  onClick={() => setTasks(tasks.filter((a) => a.id !== t.id))}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+          <form
+            className="task-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (task.trim()) {
+                setTasks([
+                  ...tasks,
+                  { id: Date.now(), title: task.trim(), done: false },
+                ]);
+                setTask("");
+              }
+            }}
+          >
+            <Plus size={16} />
+            <input
+              aria-label="New personal task"
+              placeholder="Add something to your list…"
+              value={task}
+              maxLength={120}
+              onChange={(e) => setTask(e.target.value)}
+            />
+            <button type="submit" aria-label="Add task">
+              <ArrowRight size={17} />
+            </button>
+          </form>
+        </section>
+      </div>
+      <section className="career-banner">
+        <div className="career-icon">
+          <BriefcaseBusiness size={25} />
+        </div>
+        <div>
+          <p className="eyebrow">LOOKING AHEAD</p>
+          <h2>Your next opportunity is closer than you think.</h2>
+          <p>
+            Discover internships and graduate roles curated for your campus.
+          </p>
+        </div>
+        <Link className="button-secondary" to="/opportunities">
+          Find your next step <ArrowUpRight size={16} />
+        </Link>
+      </section>
+    </div>
+  );
 }

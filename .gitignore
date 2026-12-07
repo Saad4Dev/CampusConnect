@@ -30,3 +30,10 @@ target/
 # OS files
 .DS_Store
 Thumbs.db
+.vercel
+.env*
+
+# Local deployment metadata and browser test artifacts
+.vercel/
+frontend/test-results/
+frontend/playwright-report/

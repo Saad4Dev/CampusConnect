@@ -1,3 +1,4 @@
+import { RecordActions } from '../components/RecordActions'
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -62,14 +63,16 @@ export function NoticesPage() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const createNotice = async () => {
+    setError('')
+    setMessage('')
     try {
       await api.post('/notices', form)
       setMessage('Notice published successfully.')
       setForm({ title: '', content: '', category: 'GENERAL', pinned: false })
       await load()
-    } catch {
+    } catch (e) {
       setMessage('')
-      setError('Unable to publish notice.')
+      setError(e instanceof Error ? e.message : 'Unable to publish notice.')
     }
   }
 
@@ -228,8 +231,8 @@ export function NoticesPage() {
               subtitle={`${pinned.length} pinned notice${pinned.length > 1 ? 's' : ''}`}
               action={
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                  <Pin size={14} style={{ color: '#fbbf24' }} />
-                  <Typography variant="body2" sx={{ color: '#fbbf24', fontSize: 12 }}>
+                  <Pin size={14} style={{ color: '#63d6b4' }} />
+                  <Typography variant="body2" sx={{ color: '#63d6b4', fontSize: 12 }}>
                     Priority
                   </Typography>
                 </Stack>
@@ -237,10 +240,10 @@ export function NoticesPage() {
             >
               <Box
                 sx={{
-                  border: '1px solid rgba(251,191,36,0.2)',
+                  border: '1px solid rgba(99,214,180,0.2)',
                   borderRadius: 3,
                   p: 0.5,
-                  background: 'linear-gradient(135deg, rgba(251,191,36,0.06) 0%, rgba(251,191,36,0.02) 100%)',
+                  background: 'linear-gradient(135deg, rgba(99,214,180,0.06) 0%, rgba(99,214,180,0.02) 100%)',
                 }}
               >
                 <Stack spacing={1}>
@@ -257,8 +260,8 @@ export function NoticesPage() {
                           sx={{
                             p: 2,
                             borderRadius: 2.5,
-                            bgcolor: 'rgba(251,191,36,0.04)',
-                            border: '1px solid rgba(251,191,36,0.12)',
+                            bgcolor: 'rgba(99,214,180,0.04)',
+                            border: '1px solid rgba(99,214,180,0.12)',
                           }}
                         >
                           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 1 }}>
@@ -286,15 +289,16 @@ export function NoticesPage() {
                                 borderRadius: 999,
                                 fontSize: 11,
                                 fontWeight: 700,
-                                bgcolor: 'rgba(251,191,36,0.15)',
-                                color: '#fbbf24',
-                                border: '1px solid rgba(251,191,36,0.3)',
+                                bgcolor: 'rgba(99,214,180,0.15)',
+                                color: '#63d6b4',
+                                border: '1px solid rgba(99,214,180,0.3)',
                               }}
                             >
                               📌 Pinned
                             </Box>
                           </Stack>
                           <Typography sx={{ fontWeight: 700 }}>{notice.title}</Typography>
+{canManage && <RecordActions record={notice} collection="notices" onSaved={load} />}
                           <Typography variant="body2" sx={{ mt: 0.75, color: 'rgba(255,255,255,0.7)' }}>
                             {notice.content}
                           </Typography>
@@ -350,6 +354,7 @@ export function NoticesPage() {
                       </Box>
                     </Stack>
                     <Typography sx={{ mt: 1.5, fontWeight: 700 }}>{notice.title}</Typography>
+{canManage && <RecordActions record={notice} collection="notices" onSaved={load} />}
                     <Typography variant="body2" sx={{ mt: 1 }}>{notice.content}</Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
                       {notice.author} · {formatDateTime(notice.publishedAt)}

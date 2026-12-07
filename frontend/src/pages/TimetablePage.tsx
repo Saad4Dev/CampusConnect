@@ -85,6 +85,7 @@ export function TimetablePage() {
 
       {error ? <Alert severity="error">{error}</Alert> : null}
 
+      {entries.length === 0 && <div className="panel-card p-6"><Typography>No classes scheduled for this day. Choose another day to plan your week.</Typography></div>}
       <Grid container spacing={2.5}>
         {Object.entries(groupedEntries).map(([day, dayEntries]) => (
           <Grid key={day} size={{ xs: 12, lg: 6 }}>

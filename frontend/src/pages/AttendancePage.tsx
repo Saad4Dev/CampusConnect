@@ -128,7 +128,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
                   begin={`${i * 0.12}s`}
                   fill="freeze"
                   calcMode="spline"
-                  keySplines="0.34 1.56 0.64 1"
+                  keySplines="0.25 0.1 0.25 1"
                 />
                 <animate
                   attributeName="y"
@@ -138,7 +138,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
                   begin={`${i * 0.12}s`}
                   fill="freeze"
                   calcMode="spline"
-                  keySplines="0.34 1.56 0.64 1"
+                  keySplines="0.25 0.1 0.25 1"
                 />
               </rect>
               {/* Percentage label */}
@@ -174,7 +174,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
               x2={W - 8}
               y1={ty}
               y2={ty}
-              stroke="rgba(251,191,36,0.55)"
+              stroke="rgba(99,214,180,0.55)"
               strokeWidth={1.5}
               strokeDasharray="5,3"
             />
@@ -188,7 +188,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
             <stop offset="100%" stopColor="#059669" />
           </linearGradient>
           <linearGradient id="barAmber" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="0%" stopColor="#63d6b4" />
             <stop offset="100%" stopColor="#d97706" />
           </linearGradient>
           <linearGradient id="barRed" x1="0" y1="0" x2="0" y2="1">
@@ -212,7 +212,7 @@ function StatusToggle({
   const options: { key: 'PRESENT' | 'ABSENT' | 'LATE'; icon: React.ReactNode; color: string }[] = [
     { key: 'PRESENT', icon: <CheckCircle size={15} />, color: '#34d399' },
     { key: 'ABSENT',  icon: <XCircle size={15} />,     color: '#f87171' },
-    { key: 'LATE',    icon: <Clock size={15} />,        color: '#fbbf24' },
+    { key: 'LATE',    icon: <Clock size={15} />,        color: '#63d6b4' },
   ]
   return (
     <Stack direction="row" spacing={0.5}>
@@ -416,7 +416,7 @@ export function AttendancePage() {
             <Stack spacing={1.5} sx={{ mt: 2 }}>
               {analytics.map((item, i) => {
                 const pct = item.percentage
-                const color = pct >= 75 ? '#34d399' : pct >= 60 ? '#fbbf24' : '#f87171'
+                const color = pct >= 75 ? '#34d399' : pct >= 60 ? '#63d6b4' : '#f87171'
                 return (
                   <motion.div
                     key={item.subject}
@@ -637,7 +637,7 @@ export function AttendancePage() {
                     <Chip
                       label={`⏱ ${lateCount} Late`}
                       size="small"
-                      sx={{ bgcolor: '#fbbf2422', color: '#fbbf24', borderColor: '#fbbf2444', border: '1px solid' }}
+                      sx={{ bgcolor: '#63d6b422', color: '#63d6b4', borderColor: '#63d6b444', border: '1px solid' }}
                     />
                   </Stack>
                 </Grid>
@@ -744,7 +744,7 @@ export function AttendancePage() {
                           ? 'rgba(52,211,153,0.04)'
                           : state.status === 'ABSENT'
                           ? 'rgba(248,113,113,0.06)'
-                          : 'rgba(251,191,36,0.05)'
+                          : 'rgba(99,214,180,0.05)'
                       return (
                         <TableRow
                           key={student.id}

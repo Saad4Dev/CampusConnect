@@ -1,17 +1,18 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 
 import { AppShell } from './components/AppShell'
 import { useAuth } from './context/AuthContext'
-import { AiAssistantPage } from './pages/AiAssistantPage'
-import { AttendancePage } from './pages/AttendancePage'
-import { DashboardPage } from './pages/DashboardPage'
-import { DepartmentHubPage } from './pages/DepartmentHubPage'
-import { LoginPage } from './pages/LoginPage'
-import { NoticesPage } from './pages/NoticesPage'
-import { OpportunitiesPage } from './pages/OpportunitiesPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { ResourcesPage } from './pages/ResourcesPage'
-import { TimetablePage } from './pages/TimetablePage'
+const AiAssistantPage = lazy(() => import('./pages/AiAssistantPage').then(m => ({ default: m.AiAssistantPage })))
+const AttendancePage = lazy(() => import('./pages/AttendancePage').then(m => ({ default: m.AttendancePage })))
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })))
+const DepartmentHubPage = lazy(() => import('./pages/DepartmentHubPage').then(m => ({ default: m.DepartmentHubPage })))
+const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })))
+const NoticesPage = lazy(() => import('./pages/NoticesPage').then(m => ({ default: m.NoticesPage })))
+const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage').then(m => ({ default: m.OpportunitiesPage })))
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })))
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage').then(m => ({ default: m.ResourcesPage })))
+const TimetablePage = lazy(() => import('./pages/TimetablePage').then(m => ({ default: m.TimetablePage })))
 
 function LoadingScreen() {
   return (
@@ -60,7 +61,8 @@ function PublicOnlyRoute() {
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={<LoadingScreen />}><Routes>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
       <Route path="/login" element={<PublicOnlyRoute />} />
       <Route element={<ProtectedLayout />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -74,6 +76,6 @@ export default function App() {
         <Route path="/hub" element={<DepartmentHubPage />} />
         <Route path="/ai-assistant" element={<AiAssistantPage />} />
       </Route>
-    </Routes>
+    </Routes></Suspense>
   )
 }

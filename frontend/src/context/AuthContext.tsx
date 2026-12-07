@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { readStored } from '../lib/storage'
 import { api } from '../lib/api'
 import type { AuthResponse, RegisterInput, UserProfile } from '../types'
 
@@ -18,6 +19,7 @@ interface AuthContextValue {
   loading: boolean
   login: (email: string, password: string) => Promise<void>
   register: (input: RegisterInput) => Promise<void>
+  updateProfile: (user: UserProfile) => void
   logout: () => void
 }
 
@@ -29,8 +31,7 @@ const USER_KEY = 'campusconnect_user'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(localStorage.getItem(TOKEN_KEY))
   const [user, setUser] = useState<UserProfile | null>(() => {
-    const stored = localStorage.getItem(USER_KEY)
-    return stored ? (JSON.parse(stored) as UserProfile) : null
+    return readStored<UserProfile | null>(USER_KEY, null)
   })
   const [loading, setLoading] = useState(true)
 
@@ -86,6 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user)
   }, [])
 
+  const updateProfile = useCallback((profile: UserProfile) => { setUser(profile); localStorage.setItem(USER_KEY, JSON.stringify(profile)) }, [])
+
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
@@ -101,8 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      updateProfile,
     }),
-    [loading, login, logout, register, token, user],
+    [loading, login, logout, register, token, user, updateProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

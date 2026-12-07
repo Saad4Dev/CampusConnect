@@ -1,3 +1,5 @@
+import { EventRegistration, DiscussionReplies } from '../components/CommunityActions'
+import { usePersistentState } from '../lib/storage'
 import { useState, type SyntheticEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link as RouterLink } from 'react-router-dom'
@@ -77,6 +79,7 @@ interface ThreadItem {
   title: string
   subject: string
   author: string
+  description?: string
   replies: number
   tags: string[]
   updatedAt: string
@@ -96,21 +99,21 @@ const upcomingPrograms = [
   {
     title: 'Industrial Visit',
     status: 'Registration open',
-    date: '24 Jun 2026',
+    date: '14 Dec 2026',
     description: 'Site visit to an IT services hub with report submission and certificate tracking.',
     icon: <EventAvailable />,
   },
   {
     title: 'Tech Fest',
     status: 'Volunteers needed',
-    date: '30 Jun 2026',
+    date: '18 Dec 2026',
     description: 'Project showcase, quiz rounds, and intra-department competitions for students.',
     icon: <Campaign />,
   },
   {
     title: 'Placement Drive',
     status: 'Upcoming',
-    date: '07 Jul 2026',
+    date: '07 Jan 2027',
     description: 'Company registration, eligibility tracking, and interview preparation updates.',
     icon: <Workspaces />,
   },
@@ -126,7 +129,7 @@ const upcomingPrograms = [
 const trackerItems: TrackerItem[] = [
   {
     subject: 'Cloud Computing',
-    faculty: 'Sample Faculty',
+    faculty: 'Dr. Meera Iyer',
     attendance: 88,
     internal: 82,
     practical: 90,
@@ -168,9 +171,9 @@ const initialProjects: ProjectItem[] = [
     title: 'Smart Attendance Tracker',
     team: 'Team ByteForce',
     stack: ['React', 'Spring Boot', 'MySQL'],
-    mentor: 'Sample Faculty',
-    repoUrl: 'https://github.com/example/attendance-tracker',
-    demoUrl: 'https://example.com/demo/attendance-tracker',
+    mentor: 'Dr. Meera Iyer',
+    repoUrl: '/resources',
+    demoUrl: '/attendance',
     summary: 'Marks attendance, calculates subject-wise percentage, and highlights defaulters.',
     status: 'Reviewed',
     submittedAt: '2026-06-10T09:15:00Z',
@@ -181,8 +184,8 @@ const initialProjects: ProjectItem[] = [
     team: 'Team NextStep',
     stack: ['React', 'Node.js', 'MongoDB'],
     mentor: 'Prof. Deshmukh',
-    repoUrl: 'https://github.com/example/placement-portal',
-    demoUrl: 'https://example.com/demo/placement-portal',
+    repoUrl: '/resources',
+    demoUrl: '/opportunities',
     summary: 'Resume builder, drive notifications, and company-specific preparation notes.',
     status: 'Published',
     submittedAt: '2026-06-08T15:30:00Z',
@@ -248,7 +251,7 @@ const initialThreads: ThreadItem[] = [
     id: 1,
     title: 'How do we prepare for the DBMS viva?',
     subject: 'Database Systems',
-    author: 'Sample Student',
+    author: 'Aarav Sharma',
     replies: 8,
     tags: ['viva', 'dbms', 'revision'],
     updatedAt: '2026-06-11T11:20:00Z',
@@ -271,7 +274,7 @@ const initialLostFound: LostFoundItem[] = [
     type: 'Lost',
     location: 'Library reading room',
     contact: 'student@example.edu',
-    description: 'Blue lanyard card with Sample Student name printed on it.',
+    description: 'Blue lanyard card with Aarav Sharma name printed on it.',
     updatedAt: '2026-06-10T16:10:00Z',
   },
   {
@@ -288,7 +291,7 @@ const initialLostFound: LostFoundItem[] = [
 export function DepartmentHubPage() {
   const { user } = useAuth()
   const [section, setSection] = useState<HubSection>('tracker')
-  const [projects, setProjects] = useState(initialProjects)
+  const [projects, setProjects] = usePersistentState('campusconnect_hub_projects', initialProjects)
   const [projectForm, setProjectForm] = useState({
     title: '',
     team: '',
@@ -298,13 +301,13 @@ export function DepartmentHubPage() {
     demoUrl: '',
     summary: '',
   })
-  const [threads, setThreads] = useState(initialThreads)
+  const [threads, setThreads] = usePersistentState('campusconnect_hub_threads', initialThreads)
   const [threadForm, setThreadForm] = useState({
     title: '',
     subject: '',
     description: '',
   })
-  const [lostFound, setLostFound] = useState(initialLostFound)
+  const [lostFound, setLostFound] = usePersistentState('campusconnect_hub_lostFound', initialLostFound)
   const [lostForm, setLostForm] = useState({
     item: '',
     type: 'Lost' as 'Lost' | 'Found',
@@ -320,7 +323,8 @@ export function DepartmentHubPage() {
   }
 
   const submitProject = () => {
-    if (!projectForm.title || !projectForm.team || !projectForm.summary) {
+    if ([projectForm.repoUrl, projectForm.demoUrl].some(url => url && !/^https?:\/\//.test(url))) { setMessage('Use an http or https URL for project links.'); return }
+    if (!projectForm.title.trim() || !projectForm.team || !projectForm.summary) {
       setMessage('Please fill the mini project title, team, and summary first.')
       return
     }
@@ -335,8 +339,8 @@ export function DepartmentHubPage() {
           .map((item) => item.trim())
           .filter(Boolean),
         mentor: projectForm.mentor || user?.fullName || 'Department mentor',
-        repoUrl: projectForm.repoUrl || '#',
-        demoUrl: projectForm.demoUrl || '#',
+        repoUrl: projectForm.repoUrl || '/resources',
+        demoUrl: projectForm.demoUrl || '/hub',
         summary: projectForm.summary,
         status: 'Draft',
         submittedAt: new Date().toISOString(),
@@ -367,6 +371,7 @@ export function DepartmentHubPage() {
         title: threadForm.title,
         subject: threadForm.subject,
         author: user?.fullName ?? 'Student',
+        description: threadForm.description,
         replies: 0,
         tags: ['new'],
         updatedAt: new Date().toISOString(),
@@ -410,7 +415,7 @@ export function DepartmentHubPage() {
       <PageHeader
         eyebrow="Department hub"
         title="Department showcase"
-        description="A frontend showcase for proposal modules like academic tracking, projects, alumni, forums, lost & found, events, and placement readiness."
+        description="Your community for projects, academic progress, alumni connections, discussions, and campus life. All records are illustrative."
         actions={
           <>
             <Button component={RouterLink} to="/dashboard" variant="outlined">
@@ -493,6 +498,7 @@ export function DepartmentHubPage() {
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                   {program.description}
                 </Typography>
+                {program.title !== 'Digital Notice Board' ? <EventRegistration title={program.title} /> : <Button component={RouterLink} to="/notices" sx={{ mt: 2 }}>View notices</Button>}
               </Box>
             </Grid>
           ))}
@@ -520,6 +526,8 @@ export function DepartmentHubPage() {
           return (
             <Box
               key={tab.key}
+              component="button"
+              type="button"
               role="tab"
               aria-selected={isActive}
               onClick={() => handleSectionChange({} as SyntheticEvent, tab.key)}
@@ -831,6 +839,8 @@ export function DepartmentHubPage() {
                         ))}
                       </Stack>
                       <Typography sx={{ mt: 1.5, fontWeight: 800 }}>{thread.title}</Typography>
+                      <Typography variant="body2">{thread.description}</Typography>
+                      <DiscussionReplies id={thread.id} />
                       <Typography variant="body2" color="text.secondary">
                         {thread.subject} · {thread.author}
                       </Typography>

@@ -1,3 +1,5 @@
+import { DEMO_MODE } from '../lib/demoService'
+import { ProfileEditor } from '../components/ProfileEditor'
 import { useEffect, useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { AutoAwesome, Campaign, CheckCircle, MenuBook, Work } from '@mui/icons-material'
@@ -67,7 +69,7 @@ export function ProfilePage() {
         <Grid size={{ xs: 12, lg: 7 }}>
           <Panel
             title="Account Details"
-            subtitle="Your details are synced from the authentication service"
+            subtitle="Your campus identity and contact details"
             action={
               <Button component={RouterLink} to="/hub" variant="outlined">
                 Open Department Hub
@@ -75,6 +77,7 @@ export function ProfilePage() {
             }
           >
             <Stack spacing={3}>
+              {DEMO_MODE && <ProfileEditor />}
               <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
                 <Avatar sx={{ width: 72, height: 72, bgcolor: 'secondary.main', color: 'primary.main', fontWeight: 800 }}>
                   {user?.fullName?.charAt(0) ?? 'G'}
@@ -141,7 +144,7 @@ export function ProfilePage() {
             subtitle="A quick summary of how the portal protects your account"
           >
             <Stack spacing={1.5}>
-              <Chip icon={<CheckCircle />} label="JWT authentication enabled" color="secondary" />
+              <Chip icon={<CheckCircle />} label={DEMO_MODE ? "Local demo session · simulated access" : "JWT authentication enabled"} color="secondary" />
               <Chip icon={<AutoAwesome />} label="Role-based navigation" variant="outlined" />
               <Chip icon={<Campaign />} label="Notices, events, and updates" variant="outlined" />
               <Chip icon={<MenuBook />} label="Resources and study material" variant="outlined" />

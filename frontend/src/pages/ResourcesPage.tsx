@@ -1,3 +1,4 @@
+import { RecordActions } from '../components/RecordActions'
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -78,14 +79,16 @@ export function ResourcesPage() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const createResource = async () => {
+    setError('')
+    setMessage('')
     try {
       await api.post('/resources', form)
       setMessage('Resource published successfully.')
       setForm({ title: '', description: '', type: 'NOTE', resourceUrl: '', subjectName: '' })
       await load()
-    } catch {
+    } catch (e) {
       setMessage('')
-      setError('Unable to add resource.')
+      setError(e instanceof Error ? e.message : 'Unable to add resource.')
     }
   }
 
@@ -314,6 +317,7 @@ export function ResourcesPage() {
                           </Box>
                         </Stack>
                         <Typography sx={{ mt: 0.5, fontWeight: 700 }}>{resource.title}</Typography>
+{canManage && <RecordActions record={resource} collection="resources" onSaved={load} />}
                         <Typography variant="body2" sx={{ mt: 0.75 }}>{resource.description}</Typography>
                         <Stack
                           direction="row"

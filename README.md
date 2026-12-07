@@ -1,132 +1,83 @@
 # CampusConnect
 
-CampusConnect is a configurable campus management platform for schools, colleges, universities, and training institutions. It brings academic operations, communication, learning resources, opportunities, and student support into one role-aware workspace.
+A standalone campus management and student engagement workspace built with React, TypeScript and Vite, with the original Spring Boot API retained for future integration.
 
-## Features
+**Live production:** [campusconnect-rho-indol.vercel.app](https://campusconnect-rho-indol.vercel.app/)
 
-- Secure JWT authentication with student, faculty, administrator, and department-lead roles
-- Personal dashboards with attendance, notices, resources, opportunities, and timetable information
-- Faculty attendance workflows, notices, resources, and opportunity publishing
-- Role-aware administration for students, faculty, academic content, and updates
-- AI assistant with optional Gemini integration
-- Institution settings through deployment configuration, including branding and academic defaults
-- Responsive React interface and Spring Boot REST API
+![CampusConnect desktop overview](docs/overview-desktop.png)
 
-## Screenshots
+[Mobile preview](docs/overview-mobile.png)
 
-Add product screenshots to a `docs/screenshots/` directory and update these links when available.
+## Explore the campus
 
-| Login | Dashboard | Academic workspace |
-| --- | --- | --- |
-| `docs/screenshots/login.png` | `docs/screenshots/dashboard.png` | `docs/screenshots/resources.png` |
+Choose **Explore Demo** on the sign-in page. Student, faculty, administrator and department head experiences are available without registration. You can switch roles from the workspace header.
 
-## Technology
+Northbridge University is an illustrative institution. All records and workflows in the public deployment are simulated. Changes persist in localStorage on the current browser and device; they are not shared with other visitors or sent to a university, employer or AI provider.
 
-| Area | Technology |
-| --- | --- |
-| Frontend | React, TypeScript, Vite, Material UI, Tailwind CSS, Framer Motion |
-| Backend | Java 21, Spring Boot, Spring Security, Spring Data JPA |
-| Data | H2 for local development; MySQL for Docker deployments |
-| Authentication | JWT and role-based access control |
-| Delivery | Docker, Docker Compose, Nginx |
+- Responsive workspace, campus page search, colour preference and mobile navigation.
+- Dashboard with subject attendance charts, daily schedule, announcements, opportunities and personal tasks.
+- Attendance records, subject analytics, staff single-student marking and bulk updates. Repeated marking updates an existing student/subject/date record.
+- Weekly timetable with day and today filters, including weekend empty states.
+- Searchable announcements, resources and career openings, with staff publication creation, editing and deletion.
+- Local study guide, opportunity saves and simulated applications.
+- Editable demo profile, campus event RSVPs, projects, alumni profiles, forum posts and replies, and lost-and-found listings.
+- Clearly labelled scripted study companion with persistent conversation history. Uploaded file names can be selected, but contents are not processed in demo mode.
 
-## Project structure
+## Run and verify
 
-```text
-CampusConnect/
-├── backend/
-│   └── src/main/java/com/campusconnect/   # Spring Boot API
-├── frontend/
-│   └── src/                               # React application
-├── docker-compose.yml                     # Local container stack
-└── README.md
-```
+Requires a supported Node.js version (the deployment uses Node 26).
 
-## Quick start
-
-### Prerequisites
-
-- Node.js 20 or newer
-- Java 21
-- Maven 3.9 or newer
-- Docker Desktop (optional, for the container stack)
-
-### Run locally
-
-Start the API:
-
-```bash
-cd backend
-mvn spring-boot:run
-```
-
-Start the web application in a separate terminal:
-
-```bash
+```sh
 cd frontend
-npm install
+npm ci
 npm run dev
+npm run build
+npm run lint
+npx playwright install chromium
+npm test
 ```
 
-Open `http://localhost:5173`. The API starts at `http://localhost:8080`.
+Browser tests cover all four roles, direct navigation and refreshes, access controls, registration and sign-out, publication CRUD, validation, profile persistence, tasks, applications, discussions, RSVPs, attendance, scripted responses, console errors and responsive layouts at 1440, 768 and 390 pixels. Tests use a dedicated local port, 4287.
 
-### Run with Docker
+To run the same journeys against production:
 
-```bash
-docker compose up --build
+```sh
+cd frontend
+TEST_BASE_URL=https://campusconnect-rho-indol.vercel.app npm test
 ```
 
-The frontend is served at `http://localhost:3000` and the API at `http://localhost:8080`.
+Tests use isolated browser-local demo data. Screenshots and reports are written to `frontend/test-results/` and are excluded from Git.
 
-## Demo accounts
+## Architecture and backend reconnection
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Student | `student@example.edu` | `student123` |
-| Faculty | `faculty@example.edu` | `faculty123` |
-| Administrator | `admin@example.edu` | `admin123` |
-| Department lead | `lead@example.edu` | `lead123` |
+The existing page/API contracts are preserved. `frontend/src/lib/api.ts` selects a local Axios adapter by default. `demoService.ts` simulates authentication, role permissions, record validation, API reads and mutations without network requests. `storage.ts` provides safe JSON loading and persistent UI state. Routes are loaded on demand.
 
-Demo data is seeded only when the user table is empty. Change these credentials or disable the seeder before production deployment.
+To reconnect the original Java backend, configure these frontend build-time variables:
 
-## Configuration
-
-Backend defaults live in `backend/src/main/resources/application.yml` and can be overridden with environment variables:
-
-```bash
-INSTITUTION_NAME="Example University"
-INSTITUTION_EMAIL="contact@example.edu"
-INSTITUTION_DEFAULT_DEPARTMENT="General Studies"
-INSTITUTION_DEPARTMENTS="Science,Arts,Engineering"
-INSTITUTION_ACADEMIC_YEARS="Year 1,Year 2,Year 3"
-INSTITUTION_SEMESTERS="Semester 1,Semester 2"
-INSTITUTION_DIVISIONS="A,B,C"
-GEMINI_API_KEY="your-key"
+```env
+VITE_DEMO_MODE=false
+VITE_API_BASE_URL=https://your-institution-api.example/api
 ```
 
-Set matching frontend branding at build time when required:
+Demo session markers are never attached as bearer credentials. The original controllers remain under `backend/src/main/java/com/campusconnect/`.
 
-```bash
-VITE_INSTITUTION_NAME="Example University"
-VITE_INSTITUTION_TAGLINE="Connected campus management"
-VITE_INSTITUTION_LOGO_URL="https://example.edu/logo.svg"
+The backend uses Java 21, Spring Boot, Spring Security/JWT, JPA and an H2/MySQL-compatible datasource. Configure `JWT_SECRET` with a random secret of at least 32 characters before starting it:
+
+```sh
+mvn -f backend/pom.xml test
+mvn -f backend/pom.xml spring-boot:run
 ```
 
-## Quality checks
+Public backend registration always creates students, regardless of a submitted role; staff accounts must be provisioned through trusted administration. Emails are normalized before duplicate checks. Demo account seeding and the H2 console are disabled by default. Enable `DEMO_SEED=true` or `H2_CONSOLE_ENABLED=true` only for local development. Database, CORS and institution settings remain configurable in `application.yml`. The standalone frontend does not need a running backend.
 
-```bash
-cd frontend && npm run lint && npm run build
-cd backend && mvn test
-```
+The public demo is suitable for product exploration, not genuine institutional records. A real deployment still requires a durable database, trusted identity provisioning, operational controls and a configured live AI provider if desired. Clearing browser storage removes demo changes.
 
-## Roadmap
+## Existing deployment
 
-- Persist institution, department, academic-year, semester, and division management in the administrator interface
-- Add file storage and moderation for uploaded learning resources
-- Add audit history, notification delivery, and configurable retention policies
-- Expand automated API and browser-level test coverage
-- Add deployment profiles, health monitoring, and observability integrations
+- GitHub: `Saad4Dev/CampusConnect`, production branch `main`.
+- Vercel project: `campusconnect`, scope `saad4devs-projects`.
+- Project ID: `prj_lTGENZmw5VuWU7qVawQwCLmTnRYa`.
+- Root directory: `frontend`; framework: Vite; install: `npm ci`; build: `npm run build`; output: `dist`.
+- `frontend/vercel.json` provides SPA routing and response security headers.
 
-## License
-
-Add a license that matches your institution or organization before distributing the project.
+Both the supplied local source history and the destination repository's initial commit are retained through a merge, without force-pushing.

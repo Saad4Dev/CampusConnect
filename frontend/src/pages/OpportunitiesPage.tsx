@@ -1,3 +1,6 @@
+import { DemoApplication } from '../components/DemoApplication'
+import { DEMO_MODE } from '../lib/demoService'
+import { RecordActions } from '../components/RecordActions'
 import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -6,7 +9,6 @@ import {
   Button,
   Grid,
   InputAdornment,
-  Link,
   MenuItem,
   Stack,
   TextField,
@@ -93,6 +95,8 @@ export function OpportunitiesPage() {
   )
 
   const createOpportunity = async () => {
+    setError('')
+    setMessage('')
     try {
       await api.post('/opportunities', form)
       setMessage('Opportunity posted successfully.')
@@ -107,9 +111,9 @@ export function OpportunitiesPage() {
         description: '',
       })
       await load()
-    } catch {
+    } catch (e) {
       setMessage('')
-      setError('Unable to post the opportunity.')
+      setError(e instanceof Error ? e.message : 'Unable to post the opportunity.')
     }
   }
 
@@ -157,6 +161,7 @@ export function OpportunitiesPage() {
           )}
 
           <Typography sx={{ fontWeight: 700, pr: closing ? 12 : 0 }}>{item.title}</Typography>
+{canManage && <RecordActions record={item} collection="opportunities" onSaved={load} />}
           <Stack direction="row" spacing={1} sx={{ mt: 0.5, alignItems: 'center' }}>
             <Typography variant="body2" color="text.secondary">
               {item.company}
@@ -175,9 +180,7 @@ export function OpportunitiesPage() {
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
             {item.stipend} · Deadline {formatDate(item.deadline)}
           </Typography>
-          <Link href={item.applyUrl} target="_blank" rel="noreferrer" sx={{ mt: 0.5, display: 'inline-block' }}>
-            Apply now ↗
-          </Link>
+          {DEMO_MODE ? <DemoApplication id={item.id} /> : <a className="button-primary" href={item.applyUrl} target="_blank" rel="noreferrer">Apply now</a>}
         </Box>
       </motion.div>
     )

@@ -37,15 +37,17 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.findByEmail(request.email()).isPresent()) {
+        String normalizedEmail = request.email().trim().toLowerCase(java.util.Locale.ROOT);
+        if (userRepository.findByEmail(normalizedEmail).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "User already exists with this email");
         }
 
         User user = new User();
         user.setFullName(request.fullName());
-        user.setEmail(request.email().toLowerCase());
+        user.setEmail(normalizedEmail);
         user.setPassword(passwordEncoder.encode(request.password()));
-        user.setRole(request.role() == null ? Role.STUDENT : request.role());
+        // Staff roles must be provisioned through trusted administration, never public registration.
+        user.setRole(Role.STUDENT);
         user.setDepartment(defaultDepartment);
         user.setYearOfStudy(request.yearOfStudy());
         user.setDivision(request.division());
@@ -57,7 +59,7 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email(), request.password()));
+                new UsernamePasswordAuthenticationToken(request.email().trim().toLowerCase(java.util.Locale.ROOT), request.password()));
         User user = userRepository.findByEmail(request.email().toLowerCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         return new AuthResponse(jwtService.generateToken(user), UserProfileResponse.from(user));

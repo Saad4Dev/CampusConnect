@@ -1,3 +1,5 @@
+import { usePersistentState } from '../lib/storage'
+import { DEMO_MODE } from '../lib/demoService'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { motion } from 'framer-motion'
 import {
@@ -26,10 +28,10 @@ import { api } from '../lib/api'
 import type { AiAnswer } from '../types'
 
 const promptSuggestions = [
-  'Explain cloud computing in simple words.',
-  'Generate a Java program for linked list insertion.',
-  'Summarize these database notes.',
-  'Create 10 revision questions for Spring Boot.',
+  'How is my attendance this semester?',
+  'Where can I find my class schedule?',
+  'Help me prepare for an internship.',
+  'How should I plan my study week?',
 ]
 
 type ChatMessage = {
@@ -43,65 +45,31 @@ type ChatMessage = {
 function TypingIndicator() {
   return (
     <div className="flex items-center gap-2 rounded-3xl border border-white/10 bg-white/[0.04] px-4 py-3">
-      <span className="flex h-8 w-8 items-center justify-center rounded-2xl bg-amber-300/10 text-amber-300">
+      <span className="flex h-8 w-8 items-center justify-center rounded-2xl bg-emerald-300/10 text-emerald-300">
         <Bot size={16} />
       </span>
       <div className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-amber-300 [animation-delay:-0.2s]" />
-        <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-amber-300 [animation-delay:-0.1s]" />
-        <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-amber-300" />
+        <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-emerald-300 [animation-delay:-0.2s]" />
+        <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-emerald-300 [animation-delay:-0.1s]" />
+        <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-emerald-300" />
       </div>
     </div>
   )
 }
 
 /* Typewriter component — types out text one character at a time */
-function TypewriterText({ text, speed = 14 }: { text: string; speed?: number }) {
-  const [displayed, setDisplayed] = useState('')
-  const [done, setDone] = useState(false)
-
-  useEffect(() => {
-    if (!text) return
-    let i = 0
-    const interval = setInterval(() => {
-      i++
-      setDisplayed(text.slice(0, i))
-      if (i >= text.length) {
-        clearInterval(interval)
-        setDone(true)
-      }
-    }, speed)
-    return () => clearInterval(interval)
-  }, [text, speed])
-
-  return (
-    <p className="whitespace-pre-wrap text-sm leading-7">
-      {displayed}
-      {!done && (
-        <span
-          style={{
-            display: 'inline-block',
-            width: 2,
-            height: '1em',
-            background: '#fbbf24',
-            marginLeft: 2,
-            verticalAlign: 'text-bottom',
-            animation: 'blink-cursor 0.7s steps(1) infinite',
-          }}
-        />
-      )}
-    </p>
-  )
+function TypewriterText({ text }: { text: string; speed?: number }) {
+  return <p className="whitespace-pre-wrap text-sm leading-7">{text}</p>
 }
 
 export function AiAssistantPage() {
   const [prompt, setPrompt] = useState(promptSuggestions[0])
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = usePersistentState<ChatMessage[]>('campusconnect_chat', [
     {
       id: 1,
       role: 'assistant',
       content:
-        'Hi! I can explain topics, generate programs, summarize notes, and create revision questions for your courses.',
+        'Welcome! In demo mode I provide scripted study guidance and help you find campus information. I do not run a live AI model or read uploaded files.',
       timestamp: new Date().toISOString(),
     },
   ])
@@ -212,7 +180,7 @@ export function AiAssistantPage() {
                     className="list-card text-left"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-amber-300/10 text-amber-300">
+                      <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-emerald-300/10 text-emerald-300">
                         <History size={16} />
                       </span>
                       <div className="min-w-0">
@@ -233,7 +201,7 @@ export function AiAssistantPage() {
 
             <div className="mt-4 rounded-3xl border border-white/10 bg-white/[0.03] p-4">
               <div className="flex items-center gap-2">
-                <Lightbulb className="text-amber-300" size={16} />
+                <Lightbulb className="text-emerald-300" size={16} />
                 <p className="text-sm font-medium text-white">Suggested prompts</p>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -244,9 +212,9 @@ export function AiAssistantPage() {
             </div>
           </Panel>
 
-          <Panel title="Uploads" subtitle="Attach notes or screenshots for better answers" className="mt-3">
-            <label className="flex cursor-pointer items-center gap-3 rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-4 text-sm text-slate-300 transition hover:border-amber-300/20 hover:bg-white/[0.04]">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-300/10 text-amber-300">
+          <Panel title="Uploads" subtitle={DEMO_MODE ? "File names only · contents are not processed in demo" : "Attach notes or screenshots for better answers"} className="mt-3">
+            <label className="flex cursor-pointer items-center gap-3 rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-4 text-sm text-slate-300 transition hover:border-emerald-300/20 hover:bg-white/[0.04]">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-300/10 text-emerald-300">
                 <FileUp size={18} />
               </span>
               <span className="flex-1">
@@ -316,7 +284,7 @@ export function AiAssistantPage() {
                           id: Date.now(),
                           role: 'assistant',
                           content:
-                            'Hi! I can explain topics, generate programs, summarize notes, and create revision questions for your courses.',
+                            'Welcome! In demo mode I provide scripted study guidance and help you find campus information. I do not run a live AI model or read uploaded files.',
                           timestamp: new Date().toISOString(),
                         },
                       ])
@@ -343,7 +311,7 @@ export function AiAssistantPage() {
                     <div
                       className={
                         message.role === 'user'
-                          ? 'rounded-[26px] rounded-tr-md border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-slate-50 shadow-[0_14px_40px_rgba(251,191,36,0.08)]'
+                          ? 'rounded-[26px] rounded-tr-md border border-emerald-300/20 bg-emerald-300/10 px-4 py-3 text-slate-50 shadow-[0_14px_40px_rgba(99,214,180,0.08)]'
                           : 'rounded-[26px] rounded-tl-md border border-white/10 bg-white/[0.04] px-4 py-3 text-slate-100'
                       }
                     >
@@ -371,7 +339,7 @@ export function AiAssistantPage() {
                       key={item}
                       type="button"
                       onClick={() => setPrompt(item)}
-                      className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-amber-300/20 hover:bg-white/[0.06]"
+                      className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-300/20 hover:bg-white/[0.06]"
                     >
                       {item}
                     </button>
