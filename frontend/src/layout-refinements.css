@@ -670,3 +670,5 @@
 .attendance-fill { transform-origin: left center; animation: campus-fill-horizontal 1.25s cubic-bezier(.22,1,.36,1) both; }
 .chart-bar { animation: campus-fill-vertical 1.25s cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) { .attendance-fill, .chart-bar { animation: none; transform: none; } }
+
+.demo-strip { justify-content: flex-end; }

@@ -381,12 +381,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Dialog>
         {DEMO_MODE && (
           <div className="demo-strip">
-            <span>
-              <span className="online-dot" /> Interactive demo{" "}
-              <span className="demo-detail">
-                · Sample campus records, saved on this device
-              </span>
-            </span>
             <label>
               Explore as{" "}
               <select
@@ -432,7 +426,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span>
             {DEMO_MODE
-              ? "Illustrative institution · Demo workspace"
+              ? "Illustrative institution"
               : "Institution workspace"}
           </span>
         </footer>
