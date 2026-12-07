@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "../components/AnimatedNumber"
 import { EventRegistration, DiscussionReplies } from '../components/CommunityActions'
 import { usePersistentState } from '../lib/storage'
 import { useState, type SyntheticEvent } from 'react'
@@ -595,7 +596,7 @@ export function DepartmentHubPage() {
                         <Box key={progressItem.label} className="academic-progress-row">
                           <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 2 }}>
                             <Typography sx={{ fontWeight: 700 }}>{progressItem.label}</Typography>
-                            <Typography color="text.secondary">{progressItem.value}%</Typography>
+                            <Typography color="text.secondary"><AnimatedNumber value={progressItem.value} suffix="%" /></Typography>
                           </Stack>
                           <Box sx={{ position: 'relative', mt: 1.5, height: 12, borderRadius: 999, bgcolor: 'rgba(226,232,240,0.16)', overflow: 'hidden', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.35)' }}>
                             <motion.div

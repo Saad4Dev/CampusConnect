@@ -805,7 +805,7 @@ select:focus-visible {
 .bar-4 {
   background: #c5a98d;
 }
-.chart-bar span {
+.chart-bar > span {
   position: absolute;
   top: 6px;
   left: 0;
@@ -2218,7 +2218,7 @@ select:focus-visible {
   width: 34px;
 }
 .chart-column > span,
-.chart-bar span {
+.chart-bar > span {
   font-size: 10px;
 }
 .chart-legend {

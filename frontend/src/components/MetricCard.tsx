@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "./AnimatedNumber";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 interface MetricCardProps {
@@ -17,7 +18,7 @@ export function MetricCard({
   return (
     <article className={cn("module-metric", className)}>
       <span className="stat-icon green">{icon}</span>
-      <strong>{value}</strong>
+      <strong>{typeof value === "number" ? <AnimatedNumber value={value} /> : /^\d+(\.\d+)?%$/.test(value) ? <AnimatedNumber value={parseFloat(value)} suffix="%" /> : value}</strong>
       <h3>{label}</h3>
       <p>{helper}</p>
     </article>

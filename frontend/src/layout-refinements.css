@@ -665,3 +665,8 @@
   }
 }
 :root[data-theme=light] .workspace-content .MuiChip-root:not(.MuiChip-colorSecondary):not(.MuiChip-colorPrimary){color:#31573f!important}
+@keyframes campus-fill-horizontal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes campus-fill-vertical { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.attendance-fill { transform-origin: left center; animation: campus-fill-horizontal 1.25s cubic-bezier(.22,1,.36,1) both; }
+.chart-bar { animation: campus-fill-vertical 1.25s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) { .attendance-fill, .chart-bar { animation: none; transform: none; } }

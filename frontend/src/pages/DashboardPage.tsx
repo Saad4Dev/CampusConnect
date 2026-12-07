@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "../components/AnimatedNumber";
 import { Tooltip } from "@mui/material";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -168,7 +169,7 @@ export function DashboardPage() {
               </span>
               <ArrowUpRight size={16} />
             </div>
-            <strong>{value}</strong>
+            <strong><AnimatedNumber value={parseInt(value, 10)} suffix={value.endsWith("%") ? "%" : ""} pad={value.startsWith("0") ? 2 : 0} /></strong>
             <h3>{label}</h3>
             <p>{hint}</p>
           </Link>
@@ -216,9 +217,9 @@ export function DashboardPage() {
                     <div className="chart-track">
                       <div
                         className={`chart-bar bar-${i}`}
-                        style={{ height: `${a.percentage}%` }}
+                        style={{ height: `${a.percentage}%`, animationDelay: `${i * 0.1}s` }}
                       >
-                        <span>{a.percentage}%</span>
+                        <span><AnimatedNumber value={a.percentage} suffix="%" delay={i * 0.1} /></span>
                       </div>
                       {period === "target" && <div className="target-line" />}
                     </div>

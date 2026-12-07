@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "../components/AnimatedNumber";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -56,11 +57,11 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
           <span key={value}>{value}%</span>
         ))}
       </div>
-      {data.map((item) => (
+      {data.map((item, index) => (
         <div className="subject-attendance-row" key={item.subject}>
           <div className="subject-attendance-label">
             <strong>{item.subject}</strong>
-            <span>{item.percentage}%</span>
+            <AnimatedNumber value={item.percentage} suffix="%" delay={index * 0.1} />
           </div>
           <div
             className="subject-attendance-track"
@@ -77,7 +78,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
                   ? "attendance-fill below-target"
                   : "attendance-fill"
               }
-              style={{ width: `${Math.min(item.percentage, 100)}%` }}
+              style={{ width: `${Math.min(item.percentage, 100)}%`, animationDelay: `${index * 0.1}s` }}
             />
             <span className="attendance-target" />
           </div>

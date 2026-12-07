@@ -11,7 +11,7 @@ import {
   useMediaQuery,
   Alert,
 } from "@mui/material";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -55,6 +55,16 @@ const navigation = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout, login } = useAuth(),
     location = useLocation();
+  useLayoutEffect(() => {
+    // Reset the document and any scrollable content ancestors on route changes.
+    const main = document.getElementById('main-content');
+    for (let node: HTMLElement | null = main; node; node = node.parentElement) {
+      if (node.scrollTop) node.scrollTop = 0;
+    }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname]);
   const navigate = useNavigate();
   const isMobile = useMediaQuery("(max-width:900px)");
   const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
