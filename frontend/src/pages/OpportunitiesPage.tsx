@@ -330,19 +330,20 @@ export function OpportunitiesPage() {
             <button
               key={key}
               type="button"
+              aria-pressed={activeType === key}
               onClick={() => setActiveType(key)}
               style={{
                 padding: '5px 18px',
                 borderRadius: 999,
                 border: isActive
-                  ? `1.5px solid ${color?.border ?? 'rgba(255,255,255,0.4)'}`
+                  ? `1.5px solid ${color?.border ?? '#a4b4bf'}`
                   : '1.5px solid rgba(255,255,255,0.1)',
                 background: isActive
                   ? (color?.bg ?? 'rgba(255,255,255,0.1)')
                   : 'transparent',
                 color: isActive
                   ? (color?.text ?? '#fff')
-                  : 'rgba(255,255,255,0.4)',
+                  : '#a4b4bf',
                 fontSize: 12,
                 fontWeight: 700,
                 cursor: 'pointer',

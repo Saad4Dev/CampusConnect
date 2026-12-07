@@ -1,3 +1,4 @@
+import { Tooltip } from "@mui/material";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -199,24 +200,33 @@ export function DashboardPage() {
             </div>
             <div className="chart-bars">
               {analytics.map((a, i) => (
-                <div
-                  className="chart-column"
+                <Tooltip
                   key={a.subject}
-                  title={`${a.subject}: ${a.presentCount} of ${a.totalClasses} classes attended (${a.percentage}%)`}
+                  title={`${a.subject}: ${a.presentCount} attended of ${a.totalClasses} classes · ${a.percentage >= 75 ? "Above" : "Below"} the 75% target`}
+                  arrow
+                  enterTouchDelay={0}
                 >
-                  <div className="chart-track">
-                    <div
-                      className={`chart-bar bar-${i}`}
-                      style={{ height: `${a.percentage}%` }}
-                    >
-                      <span>{a.percentage}%</span>
+                  <div
+                    tabIndex={0}
+                    role="img"
+                    aria-label={`${a.subject}, ${a.percentage}% attendance`}
+                    className="chart-column"
+                    key={a.subject}
+                  >
+                    <div className="chart-track">
+                      <div
+                        className={`chart-bar bar-${i}`}
+                        style={{ height: `${a.percentage}%` }}
+                      >
+                        <span>{a.percentage}%</span>
+                      </div>
+                      {period === "target" && <div className="target-line" />}
                     </div>
-                    {period === "target" && <div className="target-line" />}
+                    <span>
+                      {["DSA", "DBMS", "Networks", "Software", "Maths"][i]}
+                    </span>
                   </div>
-                  <span>
-                    {["DSA", "DBMS", "Networks", "Software", "Maths"][i]}
-                  </span>
-                </div>
+                </Tooltip>
               ))}
             </div>
           </div>

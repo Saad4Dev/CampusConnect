@@ -81,3 +81,9 @@ The public demo is suitable for product exploration, not genuine institutional r
 - `frontend/vercel.json` provides SPA routing and response security headers.
 
 Both the supplied local source history and the destination repository's initial commit are retained through a merge, without force-pushing.
+
+## Final product refinements
+
+The workspace includes complete dark/light themes, an accessible profile menu, focus-managed mobile navigation, mobile page search, persistent announcement read state and keyboard/touch attendance chart details. Attendance registers are searchable, filterable and paginated rather than rendering every record. The timetable opens to today, while the full week remains available through its filter. Sign-in resumes a requested internal page.
+
+Automated checks now also cover WCAG accessibility rules in both themes, staff forms and bulk attendance, keyboard focus, mobile navigation, and all portal pages at widths from 320 to 1920 pixels. Reduced-motion preferences are applied to React and SVG transitions. Social previews use the original local `social-card.svg` and rendered PNG, and the favicon matches the product identity. Unused starter artwork has been removed.

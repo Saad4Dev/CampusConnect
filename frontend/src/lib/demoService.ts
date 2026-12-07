@@ -407,6 +407,7 @@ export const demoAdapter: AxiosAdapter = async (config) => {
           : ["title", "company", "location", "description", "deadline"];
     if (required.some((k) => !String(body[k] || "").trim()))
       fail("Complete all required fields before publishing.");
+    if (collection === 'opportunities' && (!/^\d{4}-\d{2}-\d{2}$/.test(body.deadline) || Number.isNaN(Date.parse(body.deadline)))) fail('Choose a valid application deadline.');
     for (const k of ["resourceUrl", "applyUrl"])
       if (body[k] && !/^(https?:\/\/|\/[^/])/.test(body[k]))
         fail("Use an http or https URL.");

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 
-import { AppShell } from './components/AppShell'
+const AppShell = lazy(() => import('./components/AppShell').then(m => ({ default: m.AppShell })))
 import { useAuth } from './context/AuthContext'
 const AiAssistantPage = lazy(() => import('./pages/AiAssistantPage').then(m => ({ default: m.AiAssistantPage })))
 const AttendancePage = lazy(() => import('./pages/AttendancePage').then(m => ({ default: m.AttendancePage })))
@@ -32,6 +32,7 @@ function LoadingScreen() {
 }
 
 function ProtectedLayout() {
+  const location = useLocation()
   const { token, loading } = useAuth()
 
   if (loading) {
@@ -39,7 +40,7 @@ function ProtectedLayout() {
   }
 
   if (!token) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
 
   return (

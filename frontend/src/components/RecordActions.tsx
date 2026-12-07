@@ -105,7 +105,9 @@ export function RecordActions({
                   <TextField
                     key={field}
                     required={!["stipend", "applyUrl"].includes(field)}
-                    label={humanize(field.replace(/([A-Z])/g, " $1"))}
+                    type={field === "deadline" ? "date" : "text"}
+                      slotProps={field === "deadline" ? { inputLabel: { shrink: true } } : {}}
+                      label={humanize(field.replace(/([A-Z])/g, " $1"))}
                     value={values[field] ?? ""}
                     multiline={["content", "description"].includes(field)}
                     minRows={["content", "description"].includes(field) ? 3 : 1}

@@ -1,5 +1,18 @@
+import { api } from "../lib/api";
+import type { Notice } from "../types";
+import { usePersistentState } from "../lib/storage";
+import {
+  Drawer,
+  Menu as MuiMenu,
+  MenuItem,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  useMediaQuery,
+  Alert,
+} from "@mui/material";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   UserRound,
@@ -16,11 +29,14 @@ import {
   GraduationCap,
   Search,
   ArrowUpRight,
+  ChevronDown,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { demoAccounts } from "../lib/demoAuth";
 import { DEMO_MODE } from "../lib/demoService";
 import { useAuth } from "../context/AuthContext";
-import { usePersistentState } from "../lib/storage";
+import { useAppearance } from "../context/AppearanceContext";
 const navigation = [
   { path: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { path: "/attendance", label: "Attendance", icon: ChartColumnBig },
@@ -39,118 +55,161 @@ const navigation = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout, login } = useAuth(),
     location = useLocation();
+  const navigate = useNavigate();
+  const isMobile = useMediaQuery("(max-width:900px)");
+  const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const [roleError, setRoleError] = useState("");
+  const [noticeIds, setNoticeIds] = useState<number[]>([]);
+  const [seenNotices, setSeenNotices] = usePersistentState<number[]>(
+    `campusconnect_seen_notices_${user?.id}`,
+    [],
+  );
+  useEffect(() => {
+    let active = true;
+    api
+      .get<Notice[]>("/notices")
+      .then(({ data }) => {
+        if (active) {
+          setNoticeIds(data.map((n) => n.id));
+          if (location.pathname === "/notices")
+            setSeenNotices(data.map((n) => n.id));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [location.pathname, user?.id, setSeenNotices]);
+  const unreadCount = noticeIds.filter(
+    (id) => !seenNotices.includes(id),
+  ).length;
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState("");
-  const [theme, setTheme] = usePersistentState("campusconnect_theme", "dark");
+  const { mode: theme, setMode: setTheme } = useAppearance();
   useEffect(() => {
     document.title = `${navigation.find((n) => n.path === location.pathname)?.label || "Campus"} · CampusConnect`;
   }, [location.pathname]);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+
   const results = query.trim()
     ? navigation.filter((n) =>
         n.label.toLowerCase().includes(query.toLowerCase()),
       )
     : [];
+  const sidebar = (
+    <aside
+      id="campus-sidebar"
+      className={`workspace-sidebar ${open ? "is-open" : ""}`}
+    >
+      <Link
+        className="workspace-brand"
+        to="/dashboard"
+        onClick={() => setOpen(false)}
+      >
+        <span className="brand-icon">
+          <GraduationCap size={25} />
+        </span>
+        <span>
+          Campus<span className="brand-light">Connect</span>
+          <small>YOUR CAMPUS. CONNECTED.</small>
+        </span>
+      </Link>
+      <button
+        className="mobile-close icon-button"
+        onClick={() => setOpen(false)}
+        aria-label="Close navigation"
+      >
+        <X size={20} />
+      </button>
+      <div className="campus-selector">
+        <span className="campus-initial">N</span>
+        <div>
+          <strong>Northbridge University</strong>
+          <small>Academic year 2026–27</small>
+        </div>
+        <span className="online-dot" />
+      </div>
+      <p className="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        {navigation.map(({ path, label, icon: Icon }, i) => (
+          <Link
+            key={path}
+            to={path}
+            onClick={() => setOpen(false)}
+            aria-current={location.pathname === path ? "page" : undefined}
+            className={`workspace-nav ${location.pathname === path ? "active" : ""}`}
+          >
+            <Icon size={19} />
+            <span>{label}</span>
+            {i === 3 && unreadCount > 0 && (
+              <span className="nav-count">{unreadCount} new</span>
+            )}
+          </Link>
+        ))}
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="help-card">
+          <Sparkles size={20} />
+          <strong>A little help goes a long way.</strong>
+          <p>Plan your studies and find your next step.</p>
+          <Link to="/ai-assistant" onClick={() => setOpen(false)}>
+            Meet your study companion <ArrowUpRight size={14} />
+          </Link>
+        </div>
+        <div className="sidebar-user">
+          <span className="user-avatar">
+            {user?.fullName
+              .split(" ")
+              .map((n) => n[0])
+              .slice(0, 2)
+              .join("")}
+          </span>
+          <div>
+            <strong>{user?.fullName}</strong>
+            <small>
+              {user?.role === "HOD"
+                ? "Department head"
+                : user?.role.toLowerCase()}{" "}
+              · Computer Science
+            </small>
+          </div>
+          <button
+            className="icon-button"
+            onClick={logout}
+            aria-label="Sign out"
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
   return (
     <div className="workspace">
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      {open && (
-        <button
-          className="nav-scrim"
-          aria-label="Close menu"
-          onClick={() => setOpen(false)}
-        />
+      {isMobile ? (
+        <Drawer
+          open={open}
+          onClose={() => setOpen(false)}
+          slotProps={{
+            paper: { sx: { width: 280, maxWidth: "90vw", borderRadius: 0 } },
+          }}
+        >
+          {sidebar}
+        </Drawer>
+      ) : (
+        sidebar
       )}
-      <aside className={`workspace-sidebar ${open ? "is-open" : ""}`}>
-        <Link
-          className="workspace-brand"
-          to="/dashboard"
-          onClick={() => setOpen(false)}
-        >
-          <span className="brand-icon">
-            <GraduationCap size={25} />
-          </span>
-          <span>
-            Campus<span className="brand-light">Connect</span>
-            <small>YOUR CAMPUS. CONNECTED.</small>
-          </span>
-        </Link>
-        <button
-          className="mobile-close icon-button"
-          onClick={() => setOpen(false)}
-          aria-label="Close navigation"
-        >
-          <X size={20} />
-        </button>
-        <div className="campus-selector">
-          <span className="campus-initial">N</span>
-          <div>
-            <strong>Northbridge University</strong>
-            <small>Academic year 2026–27</small>
-          </div>
-          <span className="online-dot" />
-        </div>
-        <p className="nav-label">WORKSPACE</p>
-        <nav aria-label="Main navigation">
-          {navigation.map(({ path, label, icon: Icon }, i) => (
-            <Link
-              key={path}
-              to={path}
-              onClick={() => setOpen(false)}
-              aria-current={location.pathname === path ? "page" : undefined}
-              className={`workspace-nav ${location.pathname === path ? "active" : ""}`}
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-              {i === 3 && <span className="nav-count">New</span>}
-            </Link>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="help-card">
-            <Sparkles size={20} />
-            <strong>A little help goes a long way.</strong>
-            <p>Plan your studies and find your next step.</p>
-            <Link to="/ai-assistant" onClick={() => setOpen(false)}>
-              Meet your study companion <ArrowUpRight size={14} />
-            </Link>
-          </div>
-          <div className="sidebar-user">
-            <span className="user-avatar">
-              {user?.fullName
-                .split(" ")
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
-            <div>
-              <strong>{user?.fullName}</strong>
-              <small>
-                {user?.role === "HOD"
-                  ? "Department head"
-                  : user?.role.toLowerCase()}{" "}
-                · Computer Science
-              </small>
-            </div>
-            <button
-              className="icon-button"
-              onClick={logout}
-              aria-label="Sign out"
-            >
-              <LogOut size={18} />
-            </button>
-          </div>
-        </div>
-      </aside>
       <div className="workspace-body">
         <header className="workspace-header">
           <button
             className="mobile-menu icon-button"
             aria-label="Open navigation"
+            aria-expanded={open}
+            aria-controls="campus-sidebar"
             onClick={() => setOpen(true)}
           >
             <Menu size={22} />
@@ -162,12 +221,26 @@ export function AppShell({ children }: { children: ReactNode }) {
             </strong>
           </div>
           <div className="header-actions">
+            <button
+              className="mobile-search icon-button"
+              aria-label="Open campus search"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Search size={20} />
+            </button>
             <div className="global-search">
               <Search size={16} />
               <input
                 aria-label="Search campus pages"
                 placeholder="Find your way around…"
                 value={query}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setQuery("");
+                  if (e.key === "Enter" && results[0]) {
+                    navigate(results[0].path);
+                    setQuery("");
+                  }
+                }}
                 onChange={(e) => setQuery(e.target.value)}
               />
               {query && (
@@ -194,7 +267,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               aria-label="Toggle color theme"
             >
-              {theme === "dark" ? "☀" : "☾"}
+              {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
             </button>
             <Link
               className="notification-button icon-button"
@@ -202,10 +275,100 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="View announcements"
             >
               <Bell size={20} />
-              <i />
+              {unreadCount > 0 && <i />}
             </Link>
+            <button
+              className="profile-trigger"
+              aria-label="Open profile menu"
+              aria-haspopup="menu"
+              aria-expanded={!!profileAnchor}
+              onClick={(e) => setProfileAnchor(e.currentTarget)}
+            >
+              <span className="user-avatar">
+                {user?.fullName
+                  .split(" ")
+                  .map((n) => n[0])
+                  .slice(0, 2)
+                  .join("")}
+              </span>
+              <ChevronDown size={14} />
+            </button>
+            <MuiMenu
+              anchorEl={profileAnchor}
+              open={!!profileAnchor}
+              onClose={() => setProfileAnchor(null)}
+            >
+              <MenuItem
+                component={Link}
+                to="/profile"
+                onClick={() => setProfileAnchor(null)}
+              >
+                <UserRound size={17} /> My profile
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setProfileAnchor(null);
+                  setTheme(theme === "dark" ? "light" : "dark");
+                }}
+              >
+                <Sun size={17} /> Switch to{" "}
+                {theme === "dark" ? "light" : "dark"} theme
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setProfileAnchor(null);
+                  logout();
+                }}
+              >
+                <LogOut size={17} /> Sign out
+              </MenuItem>
+            </MuiMenu>
           </div>
         </header>
+        {roleError && (
+          <Alert severity="error" onClose={() => setRoleError("")}>
+            {roleError}
+          </Alert>
+        )}
+        <Dialog
+          open={searchOpen}
+          onClose={() => {
+            setSearchOpen(false);
+            setQuery("");
+          }}
+          fullWidth
+          maxWidth="sm"
+        >
+          <DialogTitle>Find your way around</DialogTitle>
+          <DialogContent>
+            <input
+              className="mobile-search-input"
+              autoFocus
+              aria-label="Search navigation"
+              placeholder="Search pages…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <nav aria-label="Search results" className="mobile-search-results">
+              {(query ? results : navigation).map((r) => (
+                <Link
+                  key={r.path}
+                  to={r.path}
+                  onClick={() => {
+                    setSearchOpen(false);
+                    setQuery("");
+                  }}
+                >
+                  {r.label}
+                  <ArrowUpRight size={18} />
+                </Link>
+              ))}
+              {query && !results.length && (
+                <p>No matching pages. Try “attendance”.</p>
+              )}
+            </nav>
+          </DialogContent>
+        </Dialog>
         {DEMO_MODE && (
           <div className="demo-strip">
             <span>
@@ -219,11 +382,22 @@ export function AppShell({ children }: { children: ReactNode }) {
               <select
                 aria-label="Demo role"
                 value={user?.role}
+                disabled={switching}
                 onChange={async (e) => {
                   const a = demoAccounts.find(
                     (a) => a.user.role === e.target.value,
                   );
-                  if (a) await login(a.email, a.password);
+                  if (a) {
+                    setSwitching(true);
+                    setRoleError("");
+                    try {
+                      await login(a.email, a.password);
+                    } catch {
+                      setRoleError("Unable to switch roles. Please try again.");
+                    } finally {
+                      setSwitching(false);
+                    }
+                  }
                 }}
               >
                 {demoAccounts.map((a) => (

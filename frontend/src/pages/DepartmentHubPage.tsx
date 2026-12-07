@@ -128,7 +128,7 @@ const upcomingPrograms = [
 
 const trackerItems: TrackerItem[] = [
   {
-    subject: 'Cloud Computing',
+    subject: 'Data Structures',
     faculty: 'Dr. Meera Iyer',
     attendance: 88,
     internal: 82,
@@ -137,8 +137,8 @@ const trackerItems: TrackerItem[] = [
     status: 'On track',
   },
   {
-    subject: 'Java Programming',
-    faculty: 'Prof. Deshmukh',
+    subject: 'Database Systems',
+    faculty: 'Prof. Arjun Rao',
     attendance: 92,
     internal: 78,
     practical: 88,
@@ -146,8 +146,8 @@ const trackerItems: TrackerItem[] = [
     status: 'Strong',
   },
   {
-    subject: 'Project Management',
-    faculty: 'Faculty Member',
+    subject: 'Computer Networks',
+    faculty: 'Dr. Nisha Patel',
     attendance: 74,
     internal: 70,
     practical: 76,
@@ -155,8 +155,8 @@ const trackerItems: TrackerItem[] = [
     status: 'Needs attention',
   },
   {
-    subject: 'Web Technology',
-    faculty: 'Prof. Patil',
+    subject: 'Software Engineering',
+    faculty: 'Prof. Kabir Shah',
     attendance: 96,
     internal: 91,
     practical: 94,
@@ -259,7 +259,7 @@ const initialThreads: ThreadItem[] = [
   {
     id: 2,
     title: 'Need help with Java collection examples',
-    subject: 'Java Programming',
+    subject: 'Database Systems',
     author: 'Kavya Desai',
     replies: 5,
     tags: ['java', 'collections', 'coding'],
@@ -431,7 +431,7 @@ export function DepartmentHubPage() {
       {message ? <Alert severity="success">{message}</Alert> : null}
 
       <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
           <MetricCard
             label="Tracked subjects"
             value={trackerItems.length}
@@ -439,7 +439,7 @@ export function DepartmentHubPage() {
             icon={<AssignmentTurnedIn />}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
           <MetricCard
             label="Mini projects"
             value={projects.length}
@@ -447,7 +447,7 @@ export function DepartmentHubPage() {
             icon={<FolderOpen />}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
           <MetricCard
             label="Alumni mentors"
             value={alumniMentors.length}
@@ -455,7 +455,7 @@ export function DepartmentHubPage() {
             icon={<Groups />}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
           <MetricCard
             label="Community threads"
             value={threads.length}
@@ -468,21 +468,11 @@ export function DepartmentHubPage() {
       <Panel
         title="Upcoming programs"
         subtitle="Industrial visits, fest registrations, placements, and digital notice board updates"
-        action={
-          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <Button component={RouterLink} to="/profile" variant="outlined">
-              My profile
-            </Button>
-            <Button component={RouterLink} to="/dashboard" variant="contained">
-              Dashboard
-            </Button>
-          </Stack>
-        }
       >
         <Grid container spacing={2}>
           {upcomingPrograms.map((program) => (
             <Grid key={program.title} size={{ xs: 12, sm: 6, lg: 3 }}>
-              <Box className="list-card">
+              <Box className="list-card event-card">
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                   <Box className="metric-icon" sx={{ width: 40, height: 40, mb: 0 }}>
                     {program.icon}
@@ -515,6 +505,7 @@ export function DepartmentHubPage() {
           pb: 0,
         }}
         role="tablist"
+        aria-label="Community sections"
       >
         {([
           { key: 'tracker',   label: 'Academic tracker' },
@@ -529,6 +520,16 @@ export function DepartmentHubPage() {
               component="button"
               type="button"
               role="tab"
+              aria-controls="community-content"
+              tabIndex={isActive ? 0 : -1}
+              onKeyDown={event => {
+                const tabs: HubSection[] = ['tracker', 'projects', 'network', 'community']
+                if (['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+                  event.preventDefault()
+                  const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (tabs.indexOf(section) + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+                  setSection(tabs[next]); (event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=tab]')[next])?.focus()
+                }
+              }}
               aria-selected={isActive}
               onClick={() => handleSectionChange({} as SyntheticEvent, tab.key)}
               sx={{
@@ -566,6 +567,7 @@ export function DepartmentHubPage() {
         })}
       </Box>
 
+      <div id="community-content">
       <AnimatePresence mode="wait">
         {section === 'tracker' ? (
           <motion.div
@@ -939,6 +941,7 @@ export function DepartmentHubPage() {
           </motion.div>
         ) : null}
       </AnimatePresence>
+      </div>
     </Stack>
   )
 }

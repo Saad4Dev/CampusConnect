@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   Alert,
   Box,
@@ -20,6 +20,7 @@ import {
   Tabs,
   Tab,
   Chip,
+  Pagination,
 } from '@mui/material'
 import { CheckCircle, XCircle, Clock } from 'lucide-react'
 
@@ -39,6 +40,7 @@ const statuses = ['PRESENT', 'ABSENT', 'LATE'] as const
 
 /* ── SVG Bar Chart ─────────────────────────────────────────── */
 function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
+  const reducedMotion = useReducedMotion()
   const W = 340
   const H = 160
   const PAD_L = 28
@@ -65,7 +67,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
       <svg
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
-        style={{ display: 'block', minWidth: Math.max(W, data.length * 60) }}
+        style={{ display: 'block', maxWidth: '100%' }}
         aria-label="Attendance bar chart"
       >
         {/* Grid lines */}
@@ -84,7 +86,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
               <text
                 x={PAD_L - 4}
                 y={y + 4}
-                fill="rgba(255,255,255,0.3)"
+                fill="#a5b8c4"
                 fontSize={8}
                 textAnchor="end"
               >
@@ -111,16 +113,16 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
             <g key={item.subject}>
               <rect
                 x={x}
-                y={8 + chartH}
+                y={y}
                 width={barW}
-                height={0}
+                height={barH}
                 rx={5}
                 fill={color}
                 opacity={0.9}
                 style={{ cursor: 'pointer' }}
               >
                 <title>{`${item.subject}: ${item.presentCount}/${item.totalClasses} lectures attended (${pct}%)`}</title>
-                <animate
+                {!reducedMotion && <><animate
                   attributeName="height"
                   from="0"
                   to={barH}
@@ -139,7 +141,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
                   fill="freeze"
                   calcMode="spline"
                   keySplines="0.25 0.1 0.25 1"
-                />
+                /></>}
               </rect>
               {/* Percentage label */}
               <text
@@ -155,7 +157,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
               <text
                 x={x + barW / 2}
                 y={H - 4}
-                fill="rgba(255,255,255,0.4)"
+                fill="#a5b8c4"
                 fontSize={8}
                 textAnchor="middle"
               >
@@ -220,6 +222,7 @@ function StatusToggle({
         <button
           key={opt.key}
           type="button"
+          aria-pressed={value === opt.key}
           onClick={() => onChange(opt.key)}
           style={{
             display: 'inline-flex',
@@ -229,7 +232,7 @@ function StatusToggle({
             borderRadius: 999,
             border: value === opt.key ? `1.5px solid ${opt.color}` : '1.5px solid rgba(255,255,255,0.12)',
             background: value === opt.key ? `${opt.color}22` : 'transparent',
-            color: value === opt.key ? opt.color : 'rgba(255,255,255,0.4)',
+            color: value === opt.key ? opt.color : '#a5b8c4',
             fontSize: 11,
             fontWeight: 600,
             cursor: 'pointer',
@@ -269,6 +272,14 @@ export function AttendancePage() {
   const [studentStatuses, setStudentStatuses] = useState<Record<number, { status: 'PRESENT' | 'ABSENT' | 'LATE', remarks: string }>>({})
   const [submittingBulk, setSubmittingBulk] = useState(false)
   const [markMode, setMarkMode] = useState<'single' | 'bulk'>('single')
+  const [historyQuery, setHistoryQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('ALL')
+  const [historyPage, setHistoryPage] = useState(1)
+  const filteredEntries = useMemo(() => entries.filter(entry => (statusFilter === 'ALL' || entry.status === statusFilter) && `${entry.subject} ${entry.markedBy} ${entry.remarks || ''}`.toLowerCase().includes(historyQuery.toLowerCase())), [entries, historyQuery, statusFilter])
+  const pageCount = Math.max(1, Math.ceil(filteredEntries.length / 8))
+  const currentPage = Math.min(historyPage, pageCount)
+  const visibleEntries = filteredEntries.slice((currentPage - 1) * 8, currentPage * 8)
+
 
   const presentCount = useMemo(
     () => Object.values(studentStatuses).filter((s) => s.status === 'PRESENT').length,
@@ -466,12 +477,17 @@ export function AttendancePage() {
             subtitle={canManage ? 'Recent entries marked by faculty or admin' : 'Latest attendance updates'}
           >
             <Stack spacing={1.5}>
-              {entries.map((entry, i) => (
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+                <TextField fullWidth label="Search attendance" value={historyQuery} onChange={e => { setHistoryQuery(e.target.value); setHistoryPage(1) }} />
+                <TextField select label="Attendance status" value={statusFilter} sx={{ minWidth: 150 }} onChange={e => { setStatusFilter(e.target.value); setHistoryPage(1) }}>{['ALL', 'PRESENT', 'ABSENT', 'LATE'].map(status => <MenuItem key={status} value={status}>{humanize(status)}</MenuItem>)}</TextField>
+              </Stack>
+              <Typography variant="body2" color="text.secondary" aria-live="polite">{filteredEntries.length} matching records · Page {currentPage} of {pageCount}</Typography>
+              {visibleEntries.map((entry, i) => (
                 <motion.div
                   key={entry.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05, duration: 0.3 }}
+                  transition={{ delay: Math.min(i, 5) * 0.03, duration: 0.3 }}
                 >
                   <Box className="list-card">
                     <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 2 }}>
@@ -493,6 +509,8 @@ export function AttendancePage() {
                   </Box>
                 </motion.div>
               ))}
+              {filteredEntries.length === 0 && <Typography sx={{ py: 3 }}>No attendance records match these filters. Try a different search or status.</Typography>}
+              {pageCount > 1 && <Pagination aria-label="Attendance pages" count={pageCount} page={currentPage} onChange={(_, page) => setHistoryPage(page)} size="small" />}
             </Stack>
           </Panel>
         </Grid>
@@ -722,16 +740,16 @@ export function AttendancePage() {
                 <Table stickyHeader size="small">
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: '#a5b8c4', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         #
                       </TableCell>
-                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: '#a5b8c4', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         Student
                       </TableCell>
-                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: '#a5b8c4', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         Status
                       </TableCell>
-                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      <TableCell sx={{ bgcolor: 'rgba(15,23,42,0.95)', color: '#a5b8c4', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         Remarks
                       </TableCell>
                     </TableRow>
@@ -754,7 +772,7 @@ export function AttendancePage() {
                             '&:hover': { bgcolor: 'rgba(255,255,255,0.04)' },
                           }}
                         >
-                          <TableCell sx={{ color: 'rgba(255,255,255,0.3)', fontSize: 11 }}>
+                          <TableCell sx={{ color: '#a5b8c4', fontSize: 11 }}>
                             {idx + 1}
                           </TableCell>
                           <TableCell>
@@ -775,6 +793,7 @@ export function AttendancePage() {
                             <TextField
                               size="small"
                               placeholder="Optional remark…"
+                              slotProps={{ htmlInput: { "aria-label": `Remarks for ${student.fullName}` } }}
                               value={state.remarks}
                               onChange={(e) => handleRemarksChange(student.id, e.target.value)}
                               sx={{
@@ -788,7 +807,7 @@ export function AttendancePage() {
                     })}
                     {students.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={4} align="center" sx={{ color: 'rgba(255,255,255,0.3)', py: 4 }}>
+                        <TableCell colSpan={4} align="center" sx={{ color: '#a5b8c4', py: 4 }}>
                           No students found in the system.
                         </TableCell>
                       </TableRow>

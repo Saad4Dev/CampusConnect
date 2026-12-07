@@ -50,7 +50,7 @@ export function ProfilePage() {
   return (
     <Stack spacing={3}>
       <PageHeader
-        eyebrow="Student profile"
+        eyebrow="Campus profile"
         title="My profile"
         description="Review your account details, role, and live academic snapshot."
         actions={
@@ -70,16 +70,11 @@ export function ProfilePage() {
           <Panel
             title="Account Details"
             subtitle="Your campus identity and contact details"
-            action={
-              <Button component={RouterLink} to="/hub" variant="outlined">
-                Open Department Hub
-              </Button>
-            }
           >
             <Stack spacing={3}>
               {DEMO_MODE && <ProfileEditor />}
               <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                <Avatar sx={{ width: 72, height: 72, bgcolor: 'secondary.main', color: 'primary.main', fontWeight: 800 }}>
+                <Avatar sx={{ width: 72, height: 72, bgcolor: '#63d6b4', color: '#12372a', fontWeight: 800 }}>
                   {user?.fullName?.charAt(0) ?? 'G'}
                 </Avatar>
                 <Box>
@@ -171,7 +166,7 @@ export function ProfilePage() {
       ) : summary ? (
         <>
           <Grid container spacing={2.5}>
-            <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
               <MetricCard
                 label="Attendance"
                 value={`${summary.attendancePercentage}%`}
@@ -179,7 +174,7 @@ export function ProfilePage() {
                 icon={<CheckCircle />}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
               <MetricCard
                 label="Notices"
                 value={summary.noticeCount}
@@ -187,7 +182,7 @@ export function ProfilePage() {
                 icon={<Campaign />}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
               <MetricCard
                 label="Resources"
                 value={summary.resourceCount}
@@ -195,7 +190,7 @@ export function ProfilePage() {
                 icon={<MenuBook />}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+            <Grid size={{ xs: 6, sm: 6, lg: 3 }}>
               <MetricCard
                 label="Openings"
                 value={summary.internshipCount + summary.placementCount}

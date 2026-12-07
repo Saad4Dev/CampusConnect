@@ -129,6 +129,7 @@ export function NoticesPage() {
             <Grid size={{ xs: 12, md: 2 }}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', height: '100%' }}>
                 <Switch
+                  slotProps={{ input: { "aria-label": "Pin notice" } }}
                   checked={form.pinned}
                   onChange={(event) => setForm({ ...form, pinned: event.target.checked })}
                 />
@@ -189,19 +190,20 @@ export function NoticesPage() {
               <button
                 key={cat}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveCategory(cat)}
                 style={{
                   padding: '5px 16px',
                   borderRadius: 999,
                   border: isActive
-                    ? `1.5px solid ${colStyle?.border ?? 'rgba(255,255,255,0.4)'}`
+                    ? `1.5px solid ${colStyle?.border ?? '#a4b4bf'}`
                     : '1.5px solid rgba(255,255,255,0.1)',
                   background: isActive
                     ? (colStyle?.bg ?? 'rgba(255,255,255,0.1)')
                     : 'transparent',
                   color: isActive
                     ? (colStyle?.text ?? '#fff')
-                    : 'rgba(255,255,255,0.4)',
+                    : '#a4b4bf',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',

@@ -2006,3 +2006,1004 @@ select:focus-visible {
 .workspace-sidebar > .campus-selector {
   flex-shrink: 0;
 }
+/* Final product refinements: readable type, predictable spacing and accessible controls. */
+.workspace-content {
+  overflow-wrap: anywhere;
+}
+.nav-label,
+.chart-axis,
+.schedule-time small,
+.workspace-footer {
+  color: #9aafbd;
+}
+.building-sign {
+  color: #152e21;
+}
+.workspace-nav {
+  font-size: 13px;
+  min-height: 46px;
+}
+.campus-selector strong {
+  font-size: 12px;
+}
+.campus-selector small,
+.sidebar-user small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.sidebar-user strong {
+  font-size: 13px;
+}
+.sidebar-user > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.help-card strong {
+  font-size: 13px;
+}
+.help-card p,
+.help-card a {
+  font-size: 11px;
+}
+.nav-label {
+  font-size: 10px;
+}
+.breadcrumbs,
+.global-search,
+.demo-strip,
+.demo-strip select {
+  font-size: 12px;
+}
+.global-search input {
+  width: 180px;
+}
+.workspace-header {
+  gap: 12px;
+}
+.header-actions {
+  gap: 8px;
+}
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.profile-trigger:hover {
+  background: #294136;
+}
+.profile-trigger .user-avatar {
+  width: 30px;
+  height: 30px;
+}
+.icon-button {
+  width: 40px;
+  height: 40px;
+}
+.MuiMenuItem-root {
+  gap: 10px;
+  min-height: 44px !important;
+}
+.MuiDialogTitle-root {
+  font-family: Outfit, sans-serif !important;
+}
+.MuiDialogActions-root {
+  padding: 16px 24px !important;
+}
+.mobile-search {
+  display: none;
+}
+.mobile-search-input {
+  width: 100%;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 16px;
+}
+.mobile-search-results {
+  padding-top: 12px;
+}
+.mobile-search-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 10px;
+  border-radius: 7px;
+}
+.mobile-search-results a:hover {
+  background: #234238;
+}
+.MuiDrawer-paper .workspace-sidebar {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  transform: none;
+  max-height: 100dvh;
+}
+.MuiDrawer-paper .mobile-close {
+  display: grid;
+}
+.MuiDrawer-paper .workspace-brand {
+  margin-top: 17px;
+}
+.MuiDrawer-paper {
+  background: #141d25 !important;
+}
+.overview-heading > div > p:last-child {
+  font-size: 13px;
+}
+.eyebrow {
+  font-size: 10px !important;
+}
+.button-primary,
+.button-secondary {
+  font-size: 12px;
+  min-height: 42px;
+}
+.banner-tag {
+  font-size: 10px;
+}
+.welcome-banner p {
+  font-size: 13px;
+}
+.banner-content .button-primary {
+  font-size: 12px;
+}
+.overview-stat h3 {
+  font-size: 14px;
+}
+.overview-stat p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.overview-stat > strong {
+  font-size: 32px;
+}
+.section-heading h2 {
+  font-size: 16px;
+}
+.section-heading p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.section-heading > select {
+  font-size: 11px;
+  min-height: 36px;
+  max-width: 160px;
+}
+.small-link {
+  font-size: 12px;
+}
+.dashboard-columns {
+  align-items: start;
+}
+.dashboard-columns > .dashboard-panel {
+  height: 100%;
+}
+.schedule-item {
+  padding: 10px 0;
+}
+.schedule-type {
+  font-size: 10px;
+}
+.schedule-item h3 {
+  font-size: 14px;
+}
+.schedule-item p,
+.schedule-time small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.schedule-time {
+  font-size: 13px;
+  min-width: 40px;
+}
+.schedule-line {
+  height: 44px;
+}
+.schedule-list {
+  display: grid;
+  gap: 0;
+}
+.attendance-chart {
+  height: 205px;
+  margin-top: 30px;
+}
+.chart-axis {
+  font-size: 10px;
+  width: 34px;
+}
+.chart-column > span,
+.chart-bar span {
+  font-size: 10px;
+}
+.chart-legend {
+  font-size: 11px;
+  flex-wrap: wrap;
+  line-height: 1.6;
+}
+.chart-column {
+  border-radius: 6px;
+  cursor: help;
+}
+.chart-column:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+.chart-track {
+  max-width: 43px;
+}
+.chart-bar {
+  transition:
+    filter 0.16s,
+    transform 0.16s;
+  transform-origin: bottom;
+}
+.chart-column:hover .chart-bar,
+.chart-column:focus-visible .chart-bar {
+  filter: brightness(1.15);
+  transform: scaleX(1.08);
+}
+.preview-category {
+  font-size: 10px;
+}
+.notice-preview h3 {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.notice-preview p {
+  font-size: 11px;
+}
+.task-row {
+  font-size: 13px;
+  min-height: 53px;
+}
+.task-check {
+  width: 24px;
+  height: 24px;
+}
+.task-remove {
+  min-width: 36px;
+  min-height: 36px;
+}
+.task-form input {
+  font-size: 13px;
+}
+.task-form button {
+  min-width: 32px;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+}
+.task-done {
+  color: #a5b8c3;
+}
+.career-banner h2 {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.career-banner p:last-child {
+  font-size: 12px;
+}
+.career-banner .button-secondary {
+  font-size: 12px;
+}
+.workspace-footer {
+  font-size: 11px;
+}
+.module-description {
+  font-size: 14px;
+}
+.module-panel-heading p {
+  font-size: 12px;
+}
+.module-metric h3 {
+  font-size: 13px;
+}
+.module-metric p {
+  font-size: 12px;
+}
+.list-card {
+  border-radius: 10px;
+}
+.event-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.event-card > .MuiButton-root {
+  margin-top: auto;
+  align-self: flex-start;
+}
+.event-card > .MuiTypography-root {
+  margin-bottom: 16px;
+}
+.MuiTypography-body1 {
+  font-size: 14px !important;
+}
+.MuiTypography-body2 {
+  font-size: 13px !important;
+}
+.MuiInputBase-root {
+  font-size: 14px !important;
+}
+.MuiButton-root {
+  font-size: 13px !important;
+  min-height: 40px;
+}
+.MuiChip-root {
+  max-width: 100%;
+}
+.MuiChip-label {
+  white-space: normal !important;
+  line-height: 1.4;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+.MuiChip-root.MuiChip-clickable {
+  height: auto;
+  min-height: 34px;
+}
+.MuiStack-root > .status-pill {
+  height: fit-content;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.MuiPagination-ul {
+  gap: 4px;
+}
+.MuiPaginationItem-root {
+  min-width: 36px;
+  height: 36px;
+}
+.workspace-content button[aria-pressed] {
+  min-height: 38px;
+  line-height: 1.5;
+}
+.workspace-content button[role="tab"] {
+  color: #adbec9;
+}
+.workspace-content button[role="tab"][aria-selected="true"] {
+  color: var(--text);
+}
+.chat-workspace {
+  height: 620px;
+  min-height: 540px;
+}
+.chat-messages {
+  min-height: 190px;
+}
+.chat-workspace > div:first-child > div:first-child p:last-child {
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+.chat-workspace > div:last-child {
+  flex-shrink: 0;
+}
+.chat-workspace .MuiInputBase-multiline {
+  font-size: 14px;
+}
+.chat-workspace .rounded-\[26px\] {
+  border-radius: 12px;
+}
+@media (max-width: 1150px) {
+  .global-search input {
+    width: 120px;
+  }
+  .overview-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dashboard-columns {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-columns > .dashboard-panel {
+    height: auto;
+  }
+  .schedule-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .overview-heading h1 {
+    font-size: 28px;
+  }
+}
+@media (max-width: 900px) {
+  .workspace-sidebar .sidebar-bottom {
+    padding-top: 20px;
+  }
+  .workspace-header {
+    padding: 0 14px;
+  }
+  .global-search input {
+    width: 145px;
+  }
+  .workspace-nav {
+    min-height: 46px;
+  }
+  .demo-strip {
+    padding: 10px 18px;
+  }
+  .workspace-content {
+    padding: 24px 20px;
+  }
+  .MuiDrawer-paper .workspace-sidebar {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 620px) {
+  .mobile-search {
+    display: grid;
+  }
+  .breadcrumbs {
+    font-size: 12px;
+  }
+  .header-actions > .icon-button[aria-label="Toggle color theme"] {
+    display: none;
+  }
+  .profile-trigger {
+    border: 0;
+    padding: 0;
+  }
+  .profile-trigger > svg {
+    display: none;
+  }
+  .profile-trigger .user-avatar {
+    width: 31px;
+    height: 31px;
+  }
+  .workspace-header {
+    gap: 6px;
+  }
+  .header-actions {
+    gap: 3px;
+  }
+  .demo-strip,
+  .demo-strip select {
+    font-size: 11px;
+  }
+  .demo-strip select {
+    min-height: 30px;
+    max-width: 140px;
+  }
+  .workspace-content {
+    padding: 22px 16px;
+  }
+  .overview-heading h1 {
+    font-size: 25px;
+  }
+  .overview-heading > div > p:last-child {
+    font-size: 12px;
+    max-width: 280px;
+  }
+  .welcome-banner h2 {
+    font-size: 29px;
+  }
+  .welcome-banner p {
+    font-size: 12px;
+    max-width: 230px;
+  }
+  .banner-content {
+    max-width: 85%;
+    padding: 22px;
+  }
+  .banner-tag {
+    font-size: 8px;
+  }
+  .campus-art {
+    right: -90px;
+    opacity: 0.25;
+  }
+  .overview-stat {
+    padding: 17px 14px;
+  }
+  .overview-stat h3 {
+    font-size: 13px;
+  }
+  .overview-stat p {
+    font-size: 11px;
+  }
+  .overview-stat > strong {
+    font-size: 30px;
+  }
+  .section-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .section-heading h2 {
+    font-size: 16px;
+  }
+  .section-heading p {
+    font-size: 12px;
+  }
+  .small-link {
+    font-size: 11px;
+  }
+  .chart-bars {
+    gap: 14px;
+  }
+  .chart-column > span {
+    font-size: 10px;
+  }
+  .schedule-list {
+    grid-template-columns: 1fr;
+  }
+  .schedule-item h3 {
+    font-size: 14px;
+  }
+  .schedule-item p {
+    font-size: 12px;
+  }
+  .notice-preview h3 {
+    font-size: 13px;
+  }
+  .notice-preview p {
+    font-size: 11px;
+  }
+  .preview-category {
+    font-size: 10px;
+  }
+  .task-row {
+    font-size: 13px;
+  }
+  .task-form input {
+    font-size: 12px;
+  }
+  .career-banner h2 {
+    font-size: 14px;
+  }
+  .career-banner p:last-child {
+    font-size: 12px;
+  }
+  .workspace-footer {
+    font-size: 10px;
+  }
+  .module-description {
+    font-size: 13px;
+  }
+  .module-metric {
+    min-height: 160px;
+  }
+  .module-metric p {
+    font-size: 11px;
+  }
+  .chat-workspace {
+    height: auto;
+    min-height: 600px;
+  }
+  .chat-messages {
+    min-height: 230px;
+    max-height: 420px;
+  }
+  .chat-workspace > div:first-child {
+    flex-wrap: wrap;
+  }
+  .auth-form-wrap h2 {
+    font-size: 28px;
+  }
+  .MuiOutlinedInput-input {
+    font-size: 16px !important;
+  }
+  .MuiDialog-paper {
+    margin: 16px !important;
+    width: calc(100% - 32px) !important;
+  }
+  .module-panel-heading {
+    margin-bottom: 18px;
+  }
+  .MuiButton-root {
+    min-height: 44px;
+  }
+  .workspace-content button[aria-pressed] {
+    min-height: 44px;
+  }
+  .module-actions {
+    width: 100%;
+  }
+  .module-actions .MuiButton-root {
+    flex: 1;
+  }
+  .task-check {
+    width: 28px;
+    height: 28px;
+  }
+  .auth-tabs button,
+  .demo-role-grid button {
+    min-height: 44px;
+  }
+  .auth-footnote {
+    font-size: 11px;
+  }
+  .auth-description {
+    font-size: 13px;
+  }
+  .explore-card > small {
+    font-size: 11px;
+  }
+  .explore-card > p {
+    font-size: 12px;
+  }
+}
+/* Light appearance applies to the entire workspace and matching Material UI controls. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f1f5f2;
+  --surface: #fff;
+  --line: #cbd8d0;
+  --text: #213c31;
+  --muted: #52695e;
+  --accent: #176449;
+}
+:root[data-theme="light"] .workspace-header,
+:root[data-theme="light"] .workspace-sidebar {
+  background: #e6eee8;
+  color: #213c31;
+}
+:root[data-theme="light"]
+  .workspace-content
+  :is(
+    .text-white,
+    .text-slate-50,
+    .text-slate-100,
+    .text-slate-200,
+    .text-slate-300
+  ) {
+  color: #254332;
+}
+:root[data-theme="light"]
+  .workspace-content
+  :is(.text-slate-400, .text-slate-500) {
+  color: #52695e;
+}
+:root[data-theme="light"] .workspace-content .list-card {
+  background: #f6f9f7;
+}
+:root[data-theme="light"] .workspace-nav {
+  color: #456252;
+}
+:root[data-theme="light"] .workspace-nav:hover,
+:root[data-theme="light"] .workspace-nav.active {
+  background: #cfe4d6;
+  color: #17563a;
+}
+:root[data-theme="light"]
+  :is(
+    .nav-label,
+    .workspace-footer,
+    .campus-selector small,
+    .sidebar-user small,
+    .breadcrumbs,
+    .breadcrumbs strong,
+    .workspace-brand small
+  ) {
+  color: #476453;
+}
+:root[data-theme="light"] .campus-selector {
+  border-color: #b0c5b7;
+}
+:root[data-theme="light"] .campus-initial {
+  background: #cbded1;
+  color: #1e5137;
+}
+:root[data-theme="light"] .demo-strip {
+  background: #daebdf;
+  color: #2c5e41;
+  border-color: #b2cdbb;
+}
+:root[data-theme="light"] .demo-strip select {
+  background: #f5faf6;
+  color: #215f3a;
+}
+:root[data-theme="light"] .overview-stat {
+  background: white;
+}
+:root[data-theme="light"]
+  :is(
+    .overview-stat p,
+    .section-heading p,
+    .chart-axis,
+    .chart-column > span,
+    .chart-legend,
+    .schedule-type,
+    .schedule-time,
+    .schedule-time small,
+    .schedule-item p,
+    .notice-preview p,
+    .preview-category
+  ) {
+  color: #4d6858;
+}
+:root[data-theme="light"] .overview-stat > strong,
+:root[data-theme="light"] .overview-stat h3,
+:root[data-theme="light"] .overview-heading h1 {
+  color: #213c31;
+}
+:root[data-theme="light"] :is(.button-secondary, .section-heading > select) {
+  background: #f6faf7;
+  border-color: #a3bdaa;
+  color: #25583a;
+}
+:root[data-theme="light"] :is(.small-link, .chart-legend a, .task-form button) {
+  color: #176449;
+}
+:root[data-theme="light"] .task-row {
+  color: #294734;
+}
+:root[data-theme="light"] .task-done {
+  color: #597362;
+}
+:root[data-theme="light"] .task-form {
+  background: #f2f7f3;
+  border-color: #8eac98;
+  color: #496e55;
+}
+:root[data-theme="light"] .career-banner {
+  background: #e1eee3;
+  border-color: #bdd2c2;
+}
+:root[data-theme="light"] .career-banner p:last-child {
+  color: #4b6a55;
+}
+:root[data-theme="light"] .welcome-banner {
+  --accent: #89e6c8;
+}
+:root[data-theme="light"] .welcome-banner h2 {
+  color: #edf7ef;
+}
+:root[data-theme="light"] .banner-content p {
+  color: #c0d9c7;
+}
+:root[data-theme="light"] :is(.icon-button, .global-search, .profile-trigger) {
+  color: #3b6049;
+}
+:root[data-theme="light"] .search-results {
+  background: #fff;
+  border-color: #cbd8d0;
+  color: #245236;
+}
+:root[data-theme="light"] .MuiDrawer-paper {
+  background: #e6eee8 !important;
+}
+:root[data-theme="light"] .chat-workspace {
+  background: #f3f8f4;
+}
+:root[data-theme="light"] .chat-workspace .bg-white\/\[0\.04\] {
+  background: #e4eee6;
+}
+:root[data-theme="light"] .workspace-content button[aria-pressed] {
+  color: #305c43 !important;
+  border-color: #a2bbab !important;
+}
+:root[data-theme="light"] .workspace-content button[aria-pressed="true"] {
+  background: #d3e8da !important;
+}
+:root[data-theme="light"] .workspace-content button[role="tab"] {
+  color: #456d54;
+}
+:root[data-theme="light"]
+  .workspace-content
+  button[role="tab"][aria-selected="true"] {
+  color: #134e32;
+}
+:root[data-theme="light"] .portal-badge,
+:root[data-theme="light"] .portal-accent-badge {
+  background: #dcece1;
+  color: #27563a;
+  border-color: #b1cab9;
+}
+:root[data-theme="light"] .auth-panel {
+  background: #f1f5f2;
+  color: #213c31;
+}
+:root[data-theme="light"] .auth-description,
+:root[data-theme="light"] .auth-footnote,
+:root[data-theme="light"] .auth-topline {
+  color: #486a54;
+}
+:root[data-theme="light"] .auth-tabs button {
+  color: #466b52;
+}
+:root[data-theme="light"] .auth-tabs button.active {
+  color: #165334;
+}
+:root[data-theme="light"] .explore-card {
+  color: #e6f2e8;
+  --accent: #63d6b4;
+}
+.building-sign {
+  color: #071d0e;
+}
+.task-check[aria-pressed] {
+  min-height: 24px !important;
+  line-height: 1 !important;
+}
+.sidebar-user small {
+  font-size: 10px;
+}
+.brand-icon {
+  background: #63d6b4;
+}
+.workspace-sidebar {
+  padding-bottom: 4px;
+}
+.overview-page .button-secondary {
+  background: #18242d;
+}
+.overview-page .chart-bars {
+  background-image: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent calc(25% - 1px),
+    #2a3740 calc(25% - 1px),
+    #2a3740 25%
+  );
+}
+:root[data-theme="light"] .overview-page .button-secondary {
+  background: #f6faf7;
+}
+:root[data-theme="light"] .icon-button:hover {
+  background: #cfe4d6;
+}
+:root[data-theme="light"] .chart-bars {
+  background-image: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent calc(25% - 1px),
+    #d2dfd6 calc(25% - 1px),
+    #d2dfd6 25%
+  );
+}
+:root[data-theme="light"] .workspace-content svg text {
+  fill: #385d45 !important;
+}
+:root[data-theme="light"] .workspace-content .percentage-text {
+  color: #176449 !important;
+}
+:root[data-theme="light"] .workspace-content .MuiTypography-root[style] {
+  color: #255e3d;
+}
+:root[data-theme="light"] .workspace-content .MuiBox-root .MuiTypography-root {
+  color: inherit;
+}
+:root[data-theme="light"] .workspace-content .status-absent {
+  color: #ffcece;
+}
+:root[data-theme="light"] .workspace-content .status-present {
+  color: #b2f0d3;
+}
+:root[data-theme="light"] .workspace-content .status-late {
+  color: #ffe2a1;
+}
+:root[data-theme="light"] .career-banner .eyebrow,
+:root[data-theme="light"] .module-heading .eyebrow {
+  color: #365f46 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content [style*="opacity"] {
+    opacity: 1 !important;
+  }
+  .workspace-content svg animate {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .breadcrumbs {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .workspace-header {
+    padding: 0 8px;
+  }
+  .header-actions .icon-button {
+    width: 32px;
+    height: 40px;
+  }
+  .profile-trigger .user-avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .workspace-content .MuiPagination-ul {
+    gap: 0;
+  }
+  .workspace-content .MuiPaginationItem-root {
+    min-width: 30px;
+    height: 36px;
+    margin: 0 1px;
+  }
+  .dashboard-panel {
+    padding: 16px;
+  }
+  .status-pill {
+    padding: 5px 7px;
+  }
+}
+:root[data-theme="light"] .workspace-content .status-absent {
+  color: #ffcece !important;
+}
+:root[data-theme="light"] .workspace-content .status-present {
+  color: #b2f0d3 !important;
+}
+:root[data-theme="light"] .workspace-content .status-late {
+  color: #ffe2a1 !important;
+}
+:root[data-theme="light"] .workspace-content span.MuiBox-root {
+  color: #345d43 !important;
+}
+.recovery-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+}
+.recovery-screen > section {
+  max-width: 560px;
+}
+.recovery-screen h1 {
+  font:
+    500 30px Outfit,
+    sans-serif;
+  margin: 14px 0;
+}
+.recovery-screen p {
+  line-height: 1.8;
+  color: var(--muted);
+}
+.recovery-screen .button-primary,
+.recovery-screen .button-secondary {
+  margin: 14px 10px 0 0;
+}
+:root:not([data-theme="light"]) .MuiButton-colorError {
+  color: #ff9d96 !important;
+}
+:root[data-theme="light"] .workspace-content .MuiTableContainer-root {
+  background: #fff !important;
+}
+:root[data-theme="light"]
+  .workspace-content
+  .MuiTableBody-root
+  .MuiTableCell-root {
+  background: #f6faf7;
+  color: #284e35;
+}
+:root[data-theme="light"]
+  .workspace-content
+  .MuiTableHead-root
+  .MuiTableCell-root {
+  background: #dceadf;
+  color: #254d33;
+}
+@media (max-width: 620px) {
+  .career-banner {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+  }
+  .career-banner > div:nth-child(2) {
+    min-width: 0;
+  }
+  .career-banner .button-secondary {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+    white-space: normal;
+  }
+  .career-banner .eyebrow {
+    font-size: 9px !important;
+  }
+  .career-banner h2 {
+    overflow-wrap: normal;
+  }
+  .chat-workspace .max-w-\[82\%\] {
+    max-width: 100%;
+  }
+  .chat-workspace .tracking-\[0\.24em\] {
+    letter-spacing: 0.08em;
+  }
+}
+.auth-story,.auth-story h1,.auth-story .workspace-brand{color:#edf2f5}:root[data-theme=light] .auth-form-wrap>.eyebrow{color:#365f46!important}:root[data-theme=light] .auth-divider{color:#496b54}
+@media(min-width:901px) and (max-height:850px){.workspace-sidebar{padding-top:20px}.campus-selector{margin-top:20px}.workspace-nav{padding-top:9px;padding-bottom:9px;min-height:42px}.sidebar-bottom{padding-top:12px}.help-card{padding:12px}.sidebar-user{margin-top:12px;padding-top:13px;padding-bottom:13px}}
+.breadcrumbs{min-width:0;flex:1;overflow:hidden}.breadcrumbs strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.header-actions{flex-shrink:0}
+@media(max-width:400px){.breadcrumbs{font-size:0;gap:0}.breadcrumbs>span{display:none}.breadcrumbs strong{font-size:12px}.workspace-header{gap:5px}}

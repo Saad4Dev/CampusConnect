@@ -11,8 +11,7 @@ export const formatDateTime = (value: string) =>
     timeStyle: 'short',
   }).format(new Date(value))
 
-export const formatRole = (role: Role) =>
-  role.charAt(0) + role.slice(1).toLowerCase()
+export const formatRole = (role: Role) => ({ STUDENT: 'Student', FACULTY: 'Faculty', ADMIN: 'Administrator', HOD: 'Department head' })[role]
 
 export const humanize = (value: string) =>
   value

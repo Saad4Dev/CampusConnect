@@ -66,7 +66,7 @@ export function ResourcesPage() {
         api.get<UserProfile[]>('/users/directory'),
       ])
       setResources(resourcesResponse.data)
-      setDirectory(directoryResponse.data)
+      setDirectory(directoryResponse.data.filter(member => member.role !== 'STUDENT'))
     } catch {
       setError('Unable to load resources right now.')
     }
@@ -113,7 +113,7 @@ export function ResourcesPage() {
       <PageHeader
         eyebrow="Resources"
         title="Resource center"
-        description="Notes, papers, manuals, videos, and direct links for the IT department."
+        description="Notes, papers, manuals, videos, and direct links for your department."
       />
 
       {message ? <Alert severity="success">{message}</Alert> : null}
@@ -231,6 +231,7 @@ export function ResourcesPage() {
                   <button
                     key={t}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveType(t)}
                     style={{
                       display: 'inline-flex',
@@ -239,14 +240,14 @@ export function ResourcesPage() {
                       padding: '5px 14px',
                       borderRadius: 999,
                       border: isActive
-                        ? `1.5px solid ${colStyle?.border ?? 'rgba(255,255,255,0.4)'}`
+                        ? `1.5px solid ${colStyle?.border ?? '#a4b4bf'}`
                         : '1.5px solid rgba(255,255,255,0.1)',
                       background: isActive
                         ? (colStyle?.bg ?? 'rgba(255,255,255,0.1)')
                         : 'transparent',
                       color: isActive
                         ? (colStyle?.text ?? '#fff')
-                        : 'rgba(255,255,255,0.4)',
+                        : '#a4b4bf',
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: 'pointer',

@@ -139,7 +139,7 @@ export function AiAssistantPage() {
 
   const handleFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const incoming = Array.from(event.target.files ?? []).map((file) => file.name)
-    setSelectedFiles((current) => [...current, ...incoming].slice(0, 5))
+    setSelectedFiles((current) => Array.from(new Set([...current, ...incoming])).slice(0, 5))
     event.target.value = ''
   }
 
@@ -147,13 +147,13 @@ export function AiAssistantPage() {
     <Stack spacing={3}>
       <PageHeader
         eyebrow="AI academic assistant"
-        title="Chat with CampusConnect AI"
-        description="An assistant for explanations, code samples, summaries, and revision support."
+        title="Your study companion"
+        description={DEMO_MODE ? "Scripted campus guidance for attendance, schedules, careers and study planning." : "An assistant for explanations, code samples, summaries, and revision support."}
         chips={
           <>
-            <span className="portal-accent-badge">Gemini-ready</span>
+            <span className="portal-accent-badge">Backend-ready</span>
             <span className="portal-badge">Conversation history</span>
-            <span className="portal-badge">File uploads</span>
+            <span className="portal-badge">File selection</span>
           </>
         }
       />
@@ -168,7 +168,7 @@ export function AiAssistantPage() {
       ) : null}
 
       <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, lg: 3 }}>
+        <Grid size={{ xs: 12, lg: 3 }} sx={{ order: { xs: 2, lg: 1 } }}>
           <Panel title="Conversation history" subtitle="Recent questions you asked the assistant">
             <Stack spacing={1.25}>
               {history.length > 0 ? (
@@ -253,25 +253,25 @@ export function AiAssistantPage() {
           </Panel>
         </Grid>
 
-        <Grid size={{ xs: 12, lg: 9 }}>
+        <Grid size={{ xs: 12, lg: 9 }} sx={{ order: { xs: 1, lg: 2 } }}>
           <Panel
-            title="CampusConnect AI workspace"
+            title="Study workspace"
             subtitle={
-              result?.liveModel ? 'Live Gemini response' : 'Chat-friendly interface with a premium look'
+              result?.liveModel ? 'Live Gemini response' : 'Campus guidance · your conversations stay on this device'
             }
             action={
               <div className="flex items-center gap-2">
-                <span className="portal-badge">Prompt: 1</span>
-                <span className="portal-accent-badge">Live chat</span>
+                <span className="portal-badge">{history.length} questions</span>
+                <span className="portal-accent-badge">{DEMO_MODE ? "Scripted demo" : "Connected assistant"}</span>
               </div>
             }
           >
-            <div className="flex h-[68vh] flex-col rounded-[24px] border border-white/10 bg-slate-950/40">
+            <div className="chat-workspace flex flex-col rounded-[24px] border border-white/10 bg-slate-950/40">
               <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
                 <div>
-                  <p className="text-sm font-semibold text-white">ChatGPT-style assistant</p>
+                  <p className="text-sm font-semibold text-white">CampusConnect companion</p>
                   <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
-                    Ask for notes, code, summaries, and revision support
+                    Attendance, schedules, career and study planning
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -299,7 +299,7 @@ export function AiAssistantPage() {
                 </div>
               </div>
 
-              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+              <div className="chat-messages flex-1 space-y-4 overflow-y-auto px-4 py-4" role="log" aria-label="Conversation" aria-live="polite">
                 {messages.map((message) => (
                   <motion.div
                     key={message.id}

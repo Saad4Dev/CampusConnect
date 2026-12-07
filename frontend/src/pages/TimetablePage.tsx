@@ -16,10 +16,10 @@ import { api } from '../lib/api'
 import { humanize } from '../lib/format'
 import type { TimetableEntry } from '../types'
 
-const dayOptions = ['ALL', 'TODAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY']
+const dayOptions = ['ALL', 'TODAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
 
 export function TimetablePage() {
-  const [selectedDay, setSelectedDay] = useState('ALL')
+  const [selectedDay, setSelectedDay] = useState('TODAY')
   const [entries, setEntries] = useState<TimetableEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

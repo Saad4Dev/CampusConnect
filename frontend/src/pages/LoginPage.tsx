@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Alert, Button, TextField, MenuItem } from "@mui/material";
 import {
   ArrowUpRight,
@@ -15,6 +15,10 @@ import { demoAccounts } from "../lib/demoAuth";
 import { DEMO_MODE } from "../lib/demoService";
 import type { Role } from "../types";
 export function LoginPage() {
+  const location = useLocation();
+  const requested = location.state?.from;
+  const destination = typeof requested === "string" && /^\/(dashboard|profile|attendance|timetable|notices|resources|opportunities|hub|ai-assistant)$/.test(requested) ? requested : "/dashboard";
+  useEffect(() => { document.title = "CampusConnect · Explore your campus" }, []);
   const { login, register } = useAuth(),
     navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "register">("login"),
@@ -36,7 +40,7 @@ export function LoginPage() {
     setError("");
     try {
       await login(a.email, a.password);
-      navigate("/dashboard");
+      navigate(destination);
     } catch {
       setError("Unable to open the demo. Please try again.");
     } finally {
@@ -182,7 +186,7 @@ export function LoginPage() {
               try {
                 if (mode === "login") await login(form.email, form.password);
                 else await register(form);
-                navigate("/dashboard");
+                navigate(destination);
               } catch (e) {
                 setError(
                   e instanceof Error
