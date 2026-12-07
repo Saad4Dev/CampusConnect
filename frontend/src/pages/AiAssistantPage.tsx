@@ -184,7 +184,7 @@ export function AiAssistantPage() {
                         <History size={16} />
                       </span>
                       <div className="min-w-0">
-                        <p className="line-clamp-2 text-sm font-medium text-white">{entry.content}</p>
+                        <p className="text-sm font-medium text-white">{entry.content}</p>
                         <p className="mt-1 text-xs uppercase tracking-[0.25em] text-slate-400">
                           Tap to reuse
                         </p>
@@ -355,7 +355,7 @@ export function AiAssistantPage() {
                     minRows={4}
                     fullWidth
                   />
-                  <div className="flex gap-2 lg:flex-col">
+                  <div className="chat-compose-actions flex gap-2 lg:flex-col">
                     <Button component="label" variant="outlined" startIcon={<Paperclip size={16} />}>
                       Attach
                       <input type="file" multiple hidden onChange={handleFiles} />

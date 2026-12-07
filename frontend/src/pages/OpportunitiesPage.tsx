@@ -240,7 +240,7 @@ export function OpportunitiesPage() {
                 onChange={(event) => setForm({ ...form, location: event.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, md: 2 }}>
+            <Grid size={{ xs: 12, md: 2 }} className="publication-submit">
               <Button fullWidth variant="contained" sx={{ height: '100%' }} onClick={() => void createOpportunity()}>
                 Publish
               </Button>
@@ -360,9 +360,9 @@ export function OpportunitiesPage() {
       {/* ── Listings ── */}
       <Grid container spacing={2.5}>
         {(activeType === 'ALL' || activeType === 'INTERNSHIP') && (
-          <Grid size={{ xs: 12, lg: activeType === 'ALL' ? 6 : 12 }}>
+          <Grid size={{ xs: 12 }}>
             <Panel title="Internships" subtitle={`${grouped.internships.length} active listing${grouped.internships.length !== 1 ? 's' : ''}`}>
-              <Stack spacing={1.5}>
+              <div className="opportunity-grid">
                 <AnimatePresence mode="popLayout">
                   {grouped.internships.map((item, i) => (
                     <OpportunityCard key={item.id} item={item} index={i} />
@@ -375,15 +375,15 @@ export function OpportunitiesPage() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </Stack>
+              </div>
             </Panel>
           </Grid>
         )}
 
         {(activeType === 'ALL' || activeType === 'PLACEMENT') && (
-          <Grid size={{ xs: 12, lg: activeType === 'ALL' ? 6 : 12 }}>
+          <Grid size={{ xs: 12 }}>
             <Panel title="Placements" subtitle={`${grouped.placements.length} active listing${grouped.placements.length !== 1 ? 's' : ''}`}>
-              <Stack spacing={1.5}>
+              <div className="opportunity-grid">
                 <AnimatePresence mode="popLayout">
                   {grouped.placements.map((item, i) => (
                     <OpportunityCard key={item.id} item={item} index={i} />
@@ -396,7 +396,7 @@ export function OpportunitiesPage() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </Stack>
+              </div>
             </Panel>
           </Grid>
         )}

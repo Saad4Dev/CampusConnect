@@ -592,7 +592,7 @@ export function DepartmentHubPage() {
                         { label: 'Practicals', value: item.practical },
                         { label: 'Assignments', value: item.assignments },
                       ].map((progressItem) => (
-                        <Box key={progressItem.label} className="list-card">
+                        <Box key={progressItem.label} className="academic-progress-row">
                           <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 2 }}>
                             <Typography sx={{ fontWeight: 700 }}>{progressItem.label}</Typography>
                             <Typography color="text.secondary">{progressItem.value}%</Typography>

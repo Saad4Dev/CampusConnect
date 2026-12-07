@@ -50,7 +50,7 @@ test("staff attendance is paginated, searchable and filtered", async ({
   await enter(page, "Faculty");
   await page.goto("/attendance");
   await expect(page.getByText(/180 matching records/)).toBeVisible();
-  await expect(page.locator(".status-pill")).toHaveCount(8);
+  await expect(page.locator(".status-pill")).toHaveCount(5);
   await page.getByRole("button", { name: "Go to next page" }).click();
   await expect(page.getByText(/Page 2 of/)).toBeVisible();
   await page

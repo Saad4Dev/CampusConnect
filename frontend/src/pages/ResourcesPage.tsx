@@ -154,7 +154,7 @@ export function ResourcesPage() {
                 ))}
               </TextField>
             </Grid>
-            <Grid size={{ xs: 12, md: 2 }}>
+            <Grid size={{ xs: 12, md: 2 }} className="publication-submit">
               <Button
                 fullWidth
                 sx={{ height: '100%' }}
@@ -185,7 +185,7 @@ export function ResourcesPage() {
       ) : null}
 
       <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, lg: 8 }}>
+        <Grid size={{ xs: 12 }}>
           {/* ── Search & Filter Bar ── */}
           <Stack spacing={2} sx={{ mb: 2 }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: 'flex-start' }}>
@@ -266,7 +266,7 @@ export function ResourcesPage() {
             title="Available Resources"
             subtitle={`${filtered.length} resource${filtered.length !== 1 ? 's' : ''} found`}
           >
-            <Stack spacing={1.5}>
+            <div className="resource-grid">
               <AnimatePresence mode="popLayout">
                 {filtered.map((resource, i) => {
                   const colStyle = typeColors[resource.type] ?? typeColors.NOTE
@@ -353,13 +353,13 @@ export function ResourcesPage() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </Stack>
+            </div>
           </Panel>
         </Grid>
 
-        <Grid size={{ xs: 12, lg: 4 }}>
+        <Grid size={{ xs: 12 }}>
           <Panel title="Faculty Directory" subtitle="Quick view of department contacts">
-            <Stack spacing={1.5}>
+            <div className="faculty-directory-grid">
               {directory.map((member) => (
                 <Box key={member.id} className="list-card">
                   <Typography sx={{ fontWeight: 700 }}>{member.fullName}</Typography>
@@ -371,7 +371,7 @@ export function ResourcesPage() {
                   </Typography>
                 </Box>
               ))}
-            </Stack>
+            </div>
           </Panel>
         </Grid>
       </Grid>

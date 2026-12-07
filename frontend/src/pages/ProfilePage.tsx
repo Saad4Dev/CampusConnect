@@ -201,7 +201,7 @@ export function ProfilePage() {
           </Grid>
 
           <Grid container spacing={2.5}>
-            <Grid size={{ xs: 12, lg: 6 }}>
+            <Grid size={{ xs: 12, lg: 4 }}>
               <Panel title="Latest Notice" subtitle="The most recent department update">
                 {summary.latestNotices[0] ? (
                   <Stack spacing={1.5}>
@@ -224,10 +224,10 @@ export function ProfilePage() {
               </Panel>
             </Grid>
 
-            <Grid size={{ xs: 12, lg: 6 }}>
+            <Grid size={{ xs: 12, lg: 8 }}>
               <Panel title="Today's Schedule" subtitle="Your current lectures and lab slots">
                 {summary.todaysSchedule.length > 0 ? (
-                  <Stack spacing={1.5}>
+                  <div className="profile-schedule-grid">
                     {summary.todaysSchedule.map((item) => (
                       <Box key={`${item.title}-${item.slot}`} className="list-card">
                         <Typography sx={{ fontWeight: 700 }}>{item.title}</Typography>
@@ -239,7 +239,7 @@ export function ProfilePage() {
                         </Typography>
                       </Box>
                     ))}
-                  </Stack>
+                  </div>
                 ) : (
                   <Typography color="text.secondary">No classes are scheduled for today.</Typography>
                 )}

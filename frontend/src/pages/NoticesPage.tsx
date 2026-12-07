@@ -136,7 +136,7 @@ export function NoticesPage() {
                 <Typography>Pinned</Typography>
               </Stack>
             </Grid>
-            <Grid size={{ xs: 12, md: 2 }}>
+            <Grid size={{ xs: 12, md: 2 }} className="publication-submit">
               <Button
                 fullWidth
                 sx={{ height: '100%' }}
@@ -242,9 +242,9 @@ export function NoticesPage() {
             >
               <Box
                 sx={{
-                  border: '1px solid rgba(99,214,180,0.2)',
+                  border: 'none',
                   borderRadius: 3,
-                  p: 0.5,
+                  p: 0,
                   background: 'linear-gradient(135deg, rgba(99,214,180,0.06) 0%, rgba(99,214,180,0.02) 100%)',
                 }}
               >

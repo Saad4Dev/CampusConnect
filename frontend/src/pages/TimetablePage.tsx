@@ -1,112 +1,182 @@
-import { useEffect, useMemo, useState } from 'react'
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  Grid,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-
-import { Panel } from '../components/Panel'
-import { PageHeader } from '../components/PageHeader'
-import { api } from '../lib/api'
-import { humanize } from '../lib/format'
-import type { TimetableEntry } from '../types'
-
-const dayOptions = ['ALL', 'TODAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
-
+import { useEffect, useMemo, useState } from "react";
+import { Alert, CircularProgress, MenuItem, TextField } from "@mui/material";
+import { CalendarDays, Clock3, MapPin, UserRound } from "lucide-react";
+import { PageHeader } from "../components/PageHeader";
+import { api } from "../lib/api";
+import { humanize } from "../lib/format";
+import type { TimetableEntry } from "../types";
+const days = [
+  "ALL",
+  "TODAY",
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
+];
 export function TimetablePage() {
-  const [selectedDay, setSelectedDay] = useState('TODAY')
-  const [entries, setEntries] = useState<TimetableEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
+  const [selectedDay, setSelectedDay] = useState("TODAY");
+  const [entries, setEntries] = useState<TimetableEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   useEffect(() => {
-    const load = async () => {
-      setLoading(true)
-      setError('')
-      try {
-        const suffix =
-          selectedDay === 'ALL'
-            ? ''
-            : `?day=${selectedDay === 'TODAY' ? 'today' : selectedDay.toLowerCase()}`
-        const { data } = await api.get<TimetableEntry[]>(`/timetable${suffix}`)
-        setEntries(data)
-      } catch {
-        setError('Unable to load timetable entries.')
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    void load()
-  }, [selectedDay])
-
-  const groupedEntries = useMemo(() => {
-    return entries.reduce<Record<string, TimetableEntry[]>>((accumulator, entry) => {
-      accumulator[entry.dayOfWeek] = [...(accumulator[entry.dayOfWeek] ?? []), entry]
-      return accumulator
-    }, {})
-  }, [entries])
-
-  if (loading) {
-    return (
-      <Box className="center-state">
-        <CircularProgress />
-      </Box>
-    )
-  }
-
+    let active = true;
+    const suffix =
+      selectedDay === "ALL" ? "" : `?day=${selectedDay.toLowerCase()}`;
+    api
+      .get<TimetableEntry[]>(`/timetable${suffix}`)
+      .then(({ data }) => {
+        if (active) {
+          setEntries(data);
+          setError("");
+        }
+      })
+      .catch(() => {
+        if (active)
+          setError("Unable to load timetable entries. Please try another day.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedDay]);
+  const grouped = useMemo(
+    () =>
+      Object.entries(
+        entries.reduce<Record<string, TimetableEntry[]>>((result, entry) => {
+          (result[entry.dayOfWeek] ??= []).push(entry);
+          return result;
+        }, {}),
+      ).sort(([a], [b]) => days.indexOf(a) - days.indexOf(b)),
+    [entries],
+  );
+  const hours = entries.reduce((sum, e) => {
+    const minutes = (time: string) =>
+      Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    return sum + (minutes(e.endTime) - minutes(e.startTime)) / 60;
+  }, 0);
   return (
-    <Stack spacing={3}>
+    <div className="timetable-page">
       <PageHeader
         eyebrow="Timetable"
         title="Smart timetable"
-        description="Weekly lecture, lab, and review schedule for the department."
+        description="Your classes, rooms and faculty — organised around your day."
         actions={
           <TextField
             select
             label="Filter"
             value={selectedDay}
-            onChange={(event) => setSelectedDay(event.target.value)}
-            sx={{ minWidth: 200 }}
+            onChange={(e) => setSelectedDay(e.target.value)}
+            sx={{ minWidth: 190 }}
           >
-            {dayOptions.map((option) => (
-              <MenuItem key={option} value={option}>
-                {humanize(option)}
+            {days.map((day) => (
+              <MenuItem key={day} value={day}>
+                {day === "ALL" ? "Full week" : humanize(day)}
               </MenuItem>
             ))}
           </TextField>
         }
       />
-
-      {error ? <Alert severity="error">{error}</Alert> : null}
-
-      {entries.length === 0 && <div className="panel-card p-6"><Typography>No classes scheduled for this day. Choose another day to plan your week.</Typography></div>}
-      <Grid container spacing={2.5}>
-        {Object.entries(groupedEntries).map(([day, dayEntries]) => (
-          <Grid key={day} size={{ xs: 12, lg: 6 }}>
-            <Panel title={humanize(day)} subtitle={`${dayEntries.length} scheduled items`}>
-              <Stack spacing={1.5}>
-                {dayEntries.map((entry) => (
-                  <Box key={entry.id} className="list-card">
-                    <Typography sx={{ fontWeight: 700 }}>{entry.title}</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {entry.startTime} - {entry.endTime} · {entry.room}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {entry.subjectName} · {entry.facultyName}
-                    </Typography>
-                  </Box>
-                ))}
-              </Stack>
-            </Panel>
-          </Grid>
-        ))}
-      </Grid>
-    </Stack>
-  )
+      {error && <Alert severity="error">{error}</Alert>}
+      {loading ? (
+        <div className="center-state">
+          <CircularProgress aria-label="Loading timetable" />
+        </div>
+      ) : (
+        <>
+          <div className="timetable-summary">
+            <span>
+              <CalendarDays size={18} />
+              {selectedDay === "ALL"
+                ? "Weekly schedule"
+                : selectedDay === "TODAY"
+                  ? "Today’s schedule"
+                  : humanize(selectedDay)}
+            </span>
+            <span>
+              {entries.length} classes <i /> {Number(hours.toFixed(1))} teaching
+              hours <i /> {new Set(entries.map((e) => e.room)).size} rooms
+            </span>
+          </div>
+          {entries.length ? (
+            <div
+              className={`timetable-days ${grouped.length === 1 ? "single-day" : ""}`}
+            >
+              {grouped.map(([day, dayEntries]) => (
+                <section
+                  className="timetable-day"
+                  key={day}
+                  aria-label={`${humanize(day)} classes`}
+                >
+                  <div className="timetable-day-heading">
+                    <h2>{humanize(day)}</h2>
+                    <span>{dayEntries.length} scheduled classes</span>
+                  </div>
+                  <div className="timetable-column-labels" aria-hidden="true">
+                    <span>Time</span>
+                    <span>Class</span>
+                    <span>Location</span>
+                    <span>Faculty</span>
+                  </div>
+                  {[...dayEntries]
+                    .sort((a, b) => a.startTime.localeCompare(b.startTime))
+                    .map((entry) => (
+                      <article
+                        className={`timetable-class ${entry.type.toLowerCase()}`}
+                        key={entry.id}
+                      >
+                        <div className="timetable-time">
+                          <Clock3 size={15} />
+                          <span>
+                            <strong>{entry.startTime.slice(0, 5)}</strong>
+                            <small>{entry.endTime.slice(0, 5)}</small>
+                          </span>
+                        </div>
+                        <div className="timetable-course">
+                          <span className="timetable-type">
+                            {humanize(entry.type)}
+                          </span>
+                          <h3>{entry.title}</h3>
+                          {entry.title !== entry.subjectName && (
+                            <p>{entry.subjectName}</p>
+                          )}
+                          <p>{entry.audience}</p>
+                        </div>
+                        <div className="timetable-location">
+                          <MapPin size={16} />
+                          <span>{entry.room}</span>
+                        </div>
+                        <div className="timetable-faculty">
+                          <UserRound size={16} />
+                          <span>{entry.facultyName}</span>
+                        </div>
+                      </article>
+                    ))}
+                </section>
+              ))}
+            </div>
+          ) : (
+            <section className="timetable-empty">
+              <CalendarDays size={32} />
+              <h2>No classes scheduled</h2>
+              <p>
+                There are no classes for this day. Choose another day or view
+                the full week to plan ahead.
+              </p>
+              <button
+                className="button-secondary"
+                onClick={() => setSelectedDay("ALL")}
+              >
+                View full week
+              </button>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
 }

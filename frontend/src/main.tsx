@@ -6,6 +6,7 @@ import App from "./App";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { AuthProvider } from "./context/AuthContext";
 import "./index.css";
+import "./layout-refinements.css";
 import { MotionConfig } from "framer-motion";
 import { AppearanceProvider } from "./context/AppearanceContext";
 createRoot(document.getElementById("root")!).render(
