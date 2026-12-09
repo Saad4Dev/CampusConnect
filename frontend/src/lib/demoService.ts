@@ -142,7 +142,7 @@ function seed(): DemoStore {
           deadline: date(10 + i * 7),
           applyUrl: "/opportunities",
           description:
-            "Illustrative campus opening. Collaborate with a small team, solve practical problems and grow through mentorship. Applications are simulated and saved on this device.",
+            "Sample campus opportunity. Collaborate with a small team, solve practical problems and grow through mentorship. Applications are simulated and saved on this device.",
           createdAt: `${date(-3)}T10:00:00`,
         }) as Opportunity,
     ),
@@ -181,7 +181,14 @@ function seed(): DemoStore {
 }
 function store() {
   const saved = readStored<DemoStore | null>(KEY, null);
-  if (saved?.users?.length && Array.isArray(saved.attendance)) return saved;
+  if (saved?.users?.length && Array.isArray(saved.attendance)) {
+    const student = saved.users.find(u => u.id === 101);
+    if (student?.fullName === "Aarav Sharma") {
+      student.fullName = "Saad Shaikh";
+      localStorage.setItem(KEY, JSON.stringify(saved));
+    }
+    return saved;
+  }
   const s = seed();
   localStorage.setItem(KEY, JSON.stringify(s));
   return s;
@@ -245,7 +252,7 @@ export const demoAdapter: AxiosAdapter = async (config) => {
     if (s.users.some((u) => u.email === body.email))
       fail("This email is already registered.");
     if (!["STUDENT", "FACULTY", "ADMIN", "HOD"].includes(body.role))
-      fail("Select a valid demo role.");
+      fail("Choose a preview role.");
     user = {
       id: Date.now(),
       fullName: body.fullName,
@@ -261,7 +268,7 @@ export const demoAdapter: AxiosAdapter = async (config) => {
     persist();
     return reply({ token: `demo:${user!.id}`, user });
   }
-  if (!user) fail("Please enter a demo experience.", 401);
+  if (!user) fail("Sign in to your preview workspace.", 401);
   if (path.pathname === "/auth/me") {
     if (method === "put") {
       if (!body.fullName?.trim()) fail("Name is required.");
@@ -370,15 +377,19 @@ export const demoAdapter: AxiosAdapter = async (config) => {
   }
   if (path.pathname === "/ai/ask") {
     const q = String(body.prompt || "").toLowerCase();
+    const name = user!.fullName.trim().split(/\s+/)[0];
+    const attendance = mine.length ? Math.round(mine.filter(a => a.status !== "ABSENT").length / mine.length * 100) : null;
+    const todayClasses = s.timetable.filter(t => t.dayOfWeek === today).sort((a,b) => a.startTime.localeCompare(b.startTime));
     const answer = q.includes("attendance")
-      ? `Your recorded attendance is ${mine.length ? Math.round((mine.filter((a) => a.status !== "ABSENT").length / mine.length) * 100) : 0}%. Open Attendance to review each subject. Aim for at least 75%; your institution may have different requirements.`
+      ? attendance === null ? `${name}, you don’t have any attendance records yet. Your subject breakdown will appear in Attendance once classes are recorded.`
+        : `${name}, your recorded attendance is ${attendance}%. ${attendance >= 75 ? "You’re meeting the 75% attendance target." : "Focus on attending your upcoming classes to reach the 75% target."} Open Attendance for your subject breakdown.`
       : q.includes("schedule") || q.includes("class") || q.includes("timetable")
-        ? `Your weekly timetable includes ${subjects.map((v) => v.name).join(", ")}. Open Timetable and choose Today for room and faculty information.`
+        ? todayClasses.length ? `${name}, here’s today’s schedule:\n\n${todayClasses.map(t => `${t.startTime.slice(0,5)}–${t.endTime.slice(0,5)} · ${t.title} · ${t.room} · ${t.facultyName}`).join("\n")}\n\nOpen Timetable to explore the full week.` : `${name}, you have no classes scheduled today. Open Timetable to plan for the week ahead.`
         : q.includes("career") || q.includes("intern")
-          ? "Start with one polished project, a one-page resume and weekly interview practice. The Opportunities page contains illustrative openings you can save and apply to in this demo."
-          : "Try a focused study cycle: review one concept for 20 minutes, solve two practice problems, then explain the idea in your own words. Your resource library has subject guides. I can also help you find attendance, timetable and career information.";
+          ? `${name}, start with one polished project, a concise resume and weekly interview practice. Explore ${s.opportunities.length} campus opportunities in Career opportunities and save the roles that match your interests.`
+          : `${name}, try a focused study cycle: review one concept for 20 minutes, solve two practice problems, then explain the idea in your own words. Use the Resource library for subject guides and your timetable to plan revision around classes.`;
     return reply({
-      answer: `Demo study companion · scripted response, not a live AI model.\n\n${answer}\n\nUploaded files are not read or sent to an AI service in demo mode.`,
+      answer,
       liveModel: false,
     });
   }
@@ -428,5 +439,5 @@ export const demoAdapter: AxiosAdapter = async (config) => {
     persist();
     return reply(record);
   }
-  return fail("This action is unavailable in the demo.", 404);
+  return fail("This action is unavailable in Preview Mode.", 404);
 };

@@ -13,7 +13,7 @@ const routes = [
 async function enter(page: Page) {
   await page.goto("/login");
   await page.getByRole("button", { name: "Faculty", exact: true }).click();
-  await page.getByRole("button", { name: "Explore Demo", exact: true }).click();
+  await page.getByRole("button", { name: "Explore Preview", exact: true }).click();
   await expect(page.locator("#main-content h1")).toBeVisible();
 }
 for (const theme of ["dark", "light"])

@@ -3,7 +3,7 @@ test('faculty greeting and live timetable status', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 9, 9, 30))
   await page.goto('/login')
   await page.getByRole('button', { name: 'Faculty', exact: true }).click()
-  await page.getByRole('button', { name: 'Explore Demo', exact: true }).click()
+  await page.getByRole('button', { name: 'Explore Preview', exact: true }).click()
   await expect(page.locator('h1')).toContainText('Welcome back, Dr. Meera')
   await page.goto('/timetable')
   await expect(page.locator('.is-current')).toContainText('Data Structures')

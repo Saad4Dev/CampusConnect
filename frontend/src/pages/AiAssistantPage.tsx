@@ -1,11 +1,11 @@
-import { usePersistentState } from '../lib/storage'
+import { useAuth } from '../context/AuthContext'
+import { readStored, usePersistentState } from '../lib/storage'
 import { DEMO_MODE } from '../lib/demoService'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { motion } from 'framer-motion'
 import {
   Alert,
   Button,
-  Chip,
   Grid,
   Stack,
   TextField,
@@ -19,7 +19,6 @@ import {
   SendHorizontal,
   X,
   RefreshCcw,
-  Lightbulb,
 } from 'lucide-react'
 
 import { PageHeader } from '../components/PageHeader'
@@ -57,22 +56,24 @@ function TypingIndicator() {
   )
 }
 
-/* Typewriter component — types out text one character at a time */
+/* Keep answers readable and available to assistive technology immediately. */
 function TypewriterText({ text }: { text: string; speed?: number }) {
   return <p className="whitespace-pre-wrap text-sm leading-7">{text}</p>
 }
 
 export function AiAssistantPage() {
+  const { user } = useAuth()
+  const greeting = `Hi ${user?.fullName.trim().split(/\s+/)[0] || 'there'}! What would you like to work on today? Ask about attendance, classes, internships or your study plan.`
   const [prompt, setPrompt] = useState(promptSuggestions[0])
-  const [messages, setMessages] = usePersistentState<ChatMessage[]>('campusconnect_chat', [
+  const [messages, setMessages] = usePersistentState<ChatMessage[]>(`campusconnect_chat_${user?.id}`, readStored<ChatMessage[]>(user?.id === 101 ? 'campusconnect_chat' : `campusconnect_chat_${user?.id}`, [
     {
       id: 1,
       role: 'assistant',
       content:
-        'Welcome! In demo mode I provide scripted study guidance and help you find campus information. I do not run a live AI model or read uploaded files.',
+        greeting,
       timestamp: new Date().toISOString(),
     },
-  ])
+  ]))
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
   const [result, setResult] = useState<AiAnswer | null>(null)
   const [loading, setLoading] = useState(false)
@@ -84,7 +85,7 @@ export function AiAssistantPage() {
   }, [messages, loading])
 
   const history = useMemo(
-    () => messages.filter((message) => message.role === 'user').slice(-6).reverse(),
+    () => messages.filter(message => message.role === 'user').reverse().filter((message, index, all) => all.findIndex(other => other.content.trim().toLowerCase() === message.content.trim().toLowerCase()) === index).slice(0, 6),
     [messages],
   )
 
@@ -127,7 +128,7 @@ export function AiAssistantPage() {
           id: Date.now() + 1,
           role: 'assistant',
           content:
-            'The live model is unavailable at the moment. Please try a simpler prompt or check the backend AI settings.',
+            'I couldn’t complete that request. Please try again in a moment.',
           timestamp: new Date().toISOString(),
           liveModel: false,
         },
@@ -148,10 +149,10 @@ export function AiAssistantPage() {
       <PageHeader
         eyebrow="AI academic assistant"
         title="Your study companion"
-        description={DEMO_MODE ? "Scripted campus guidance for attendance, schedules, careers and study planning." : "An assistant for explanations, code samples, summaries, and revision support."}
+        description={DEMO_MODE ? "Your campus guide for attendance, classes, careers and focused study." : "An assistant for explanations, code samples, summaries, and revision support."}
         chips={
           <>
-            <span className="portal-accent-badge">Backend-ready</span>
+            <span className="portal-accent-badge">Campus guidance</span>
             <span className="portal-badge">Conversation history</span>
             <span className="portal-badge">File selection</span>
           </>
@@ -199,26 +200,15 @@ export function AiAssistantPage() {
               )}
             </Stack>
 
-            <div className="mt-4 rounded-3xl border border-white/10 bg-white/[0.03] p-4">
-              <div className="flex items-center gap-2">
-                <Lightbulb className="text-emerald-300" size={16} />
-                <p className="text-sm font-medium text-white">Suggested prompts</p>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {promptSuggestions.map((item) => (
-                  <Chip key={item} label={item} onClick={() => setPrompt(item)} />
-                ))}
-              </div>
-            </div>
           </Panel>
 
-          <Panel title="Uploads" subtitle={DEMO_MODE ? "File names only · contents are not processed in demo" : "Attach notes or screenshots for better answers"} className="mt-3">
+          <Panel title="Uploads" subtitle={DEMO_MODE ? "Preview attachments · File contents aren’t analysed" : "Attach notes or screenshots for better answers"} className="mt-3">
             <label className="flex cursor-pointer items-center gap-3 rounded-3xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-4 text-sm text-slate-300 transition hover:border-emerald-300/20 hover:bg-white/[0.04]">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-300/10 text-emerald-300">
                 <FileUp size={18} />
               </span>
               <span className="flex-1">
-                <span className="block font-medium text-white">Upload files</span>
+                <span className="block font-medium text-white">Select files</span>
                 <span className="block text-xs uppercase tracking-[0.24em] text-slate-400">
                   PDF, images, notes
                 </span>
@@ -257,12 +247,12 @@ export function AiAssistantPage() {
           <Panel
             title="Study workspace"
             subtitle={
-              result?.liveModel ? 'Live Gemini response' : 'Campus guidance · your conversations stay on this device'
+              result?.liveModel ? 'Connected assistance' : 'Campus guidance · your conversations stay on this device'
             }
             action={
               <div className="flex items-center gap-2">
-                <span className="portal-badge">{history.length} questions</span>
-                <span className="portal-accent-badge">{DEMO_MODE ? "Scripted demo" : "Connected assistant"}</span>
+                <span className="portal-badge">{history.length} {history.length === 1 ? 'question' : 'questions'}</span>
+                <span className="portal-accent-badge">{DEMO_MODE ? "Preview experience · Simulated responses" : "Connected assistant"}</span>
               </div>
             }
           >
@@ -284,7 +274,7 @@ export function AiAssistantPage() {
                           id: Date.now(),
                           role: 'assistant',
                           content:
-                            'Welcome! In demo mode I provide scripted study guidance and help you find campus information. I do not run a live AI model or read uploaded files.',
+                            greeting,
                           timestamp: new Date().toISOString(),
                         },
                       ])
@@ -318,10 +308,10 @@ export function AiAssistantPage() {
                       {message.role === 'user' ? (
                         <p className="whitespace-pre-wrap text-sm leading-7">{message.content}</p>
                       ) : (
-                        <TypewriterText key={message.id} text={message.content} speed={12} />
+                        <TypewriterText key={message.id} text={message.content.startsWith('Welcome! In demo mode') ? greeting : message.content.replace(/^Demo study companion · scripted response, not a live AI model\.\s*/, '').replace(/\s*Uploaded files are not read or sent to an AI service in demo mode\.$/, '')} speed={12} />
                       )}
                       <div className="mt-2 flex items-center justify-between gap-3 text-[0.65rem] uppercase tracking-[0.24em] text-slate-400">
-                        <span>{message.role === 'user' ? 'You' : 'CampusConnect AI'}</span>
+                        <span>{message.role === 'user' ? 'You' : 'Study companion'}</span>
                         <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                     </div>
@@ -334,7 +324,7 @@ export function AiAssistantPage() {
 
               <div className="border-t border-white/10 px-4 py-4">
                 <div className="flex flex-wrap gap-2">
-                  {promptSuggestions.slice(0, 3).map((item) => (
+                  {promptSuggestions.map((item) => (
                     <button
                       key={item}
                       type="button"
@@ -346,6 +336,7 @@ export function AiAssistantPage() {
                   ))}
                 </div>
 
+                {DEMO_MODE && <p className="mt-3 text-xs text-slate-400">Attachments are listed for reference; file contents aren’t analysed in this preview.</p>}
                 <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end">
                   <TextField
                     label="Prompt"

@@ -42,7 +42,7 @@ export function LoginPage() {
       await login(a.email, a.password);
       navigate(destination);
     } catch {
-      setError("Unable to open the demo. Please try again.");
+      setError("Unable to open the preview. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -128,7 +128,7 @@ export function LoginPage() {
               <div className="explore-label">
                 <span className="online-dot" />
                 <strong>A campus worth exploring</strong>
-                <span>DEMO</span>
+                <span>PREVIEW</span>
               </div>
               <p>Step into a role and see how everything connects.</p>
               <div className="demo-role-grid">
@@ -148,14 +148,14 @@ export function LoginPage() {
                 disabled={busy}
                 onClick={() => void startDemo()}
               >
-                {busy ? "Opening your workspace…" : "Explore Demo"}
+                {busy ? "Opening your workspace…" : "Explore Preview"}
                 <ArrowUpRight size={18} />
               </button>
               <small>Sample records only. Changes stay on this device.</small>
             </div>
           )}
           <div className="auth-divider">
-            <span>{DEMO_MODE ? "or use a demo account" : "welcome back"}</span>
+            <span>{DEMO_MODE ? "or sign in to your preview profile" : "welcome back"}</span>
           </div>
           <div className="auth-tabs">
             <button
@@ -174,7 +174,7 @@ export function LoginPage() {
                 setError("");
               }}
             >
-              {DEMO_MODE ? "Create demo account" : "Register"}
+              {DEMO_MODE ? "Create preview profile" : "Register"}
             </button>
           </div>
           <form
@@ -231,7 +231,7 @@ export function LoginPage() {
             {mode === "register" && (
               <TextField
                 select
-                label="Demo role"
+                label="Preview role"
                 value={form.role}
                 onChange={(e) =>
                   setForm({ ...form, role: e.target.value as Role })
@@ -260,7 +260,7 @@ export function LoginPage() {
         </div>
         <p className="auth-footnote">
           {DEMO_MODE
-            ? "Northbridge University is an illustrative institution. No real student records."
+            ? "Northbridge University · Sample campus data"
             : "CampusConnect · Connected campus management"}
         </p>
       </section>

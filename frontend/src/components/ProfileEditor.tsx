@@ -29,7 +29,7 @@ export function ProfileEditor() {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>Edit your demo profile</DialogTitle>
+        <DialogTitle>Edit your profile</DialogTitle>
         <form
           onSubmit={async (e) => {
             e.preventDefault();

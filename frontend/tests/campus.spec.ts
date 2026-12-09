@@ -14,7 +14,7 @@ test.afterEach(async ({ page }) => {
 async function enter(page: Page, role = "Student") {
   await page.goto("/login");
   await page.getByRole("button", { name: role, exact: true }).click();
-  await page.getByRole("button", { name: "Explore Demo", exact: true }).click();
+  await page.getByRole("button", { name: "Explore Preview", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: /Welcome back/ }),
   ).toBeVisible();
@@ -71,7 +71,7 @@ test("student tasks, applications, saved state and profile persist", async ({
   await expect(page.getByText("Finish campus demo validation")).toBeVisible();
   await page.goto("/opportunities");
   await page
-    .getByRole("button", { name: "Apply in demo", exact: true })
+    .getByRole("button", { name: "Try application", exact: true })
     .first()
     .click();
   await page
@@ -80,7 +80,7 @@ test("student tasks, applications, saved state and profile persist", async ({
     .click();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Demo application submitted" }),
+    page.getByRole("button", { name: "Application saved" }),
   ).toHaveCount(1);
   await expect(
     page.getByRole("button", { name: "Saved · Remove" }),
@@ -141,7 +141,7 @@ test("community event registration and discussions persist", async ({
   await enter(page);
   await page.goto("/hub");
   await page
-    .getByRole("button", { name: "RSVP in demo", exact: true })
+    .getByRole("button", { name: "RSVP", exact: true })
     .first()
     .click();
   await page.reload();
@@ -232,7 +232,7 @@ test("invalid login, registration, role switching and sign out", async ({
   await page.getByRole("button", { name: "Sign in to workspace" }).click();
   await expect(page.getByText("Email or password is incorrect.")).toBeVisible();
   await page
-    .getByRole("button", { name: "Create demo account", exact: true })
+    .getByRole("button", { name: "Create preview profile", exact: true })
     .click();
   await page.getByRole("textbox", { name: /Full name/ }).fill("Demo Visitor");
   await page
@@ -245,13 +245,13 @@ test("invalid login, registration, role switching and sign out", async ({
   await expect(
     page.getByRole("heading", { name: /Welcome back, Demo/ }),
   ).toBeVisible();
-  await page.getByLabel("Demo role", { exact: true }).selectOption("ADMIN");
+  await page.getByLabel("Preview role", { exact: true }).selectOption("ADMIN");
   await expect(
     page.locator(".sidebar-user").getByText("Priya Desai"),
   ).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(
-    page.getByRole("button", { name: "Explore Demo", exact: true }),
+    page.getByRole("button", { name: "Explore Preview", exact: true }),
   ).toBeVisible();
 });
 test("corrupt stored profile does not crash the application", async ({
@@ -263,7 +263,7 @@ test("corrupt stored profile does not crash the application", async ({
   );
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Explore Demo", exact: true }),
+    page.getByRole("button", { name: "Explore Preview", exact: true }),
   ).toBeVisible();
 });
 test("faculty marks and bulk updates attendance without duplicates", async ({
@@ -272,7 +272,7 @@ test("faculty marks and bulk updates attendance without duplicates", async ({
   await enter(page, "Faculty");
   await page.goto("/attendance");
   await page.getByRole("combobox", { name: "Student", exact: true }).click();
-  await page.getByRole("option", { name: "Aarav Sharma", exact: true }).click();
+  await page.getByRole("option", { name: "Saad Shaikh", exact: true }).click();
   await page.getByRole("combobox", { name: "Subject", exact: true }).click();
   await page
     .getByRole("option", { name: "Data Structures", exact: true })
@@ -315,10 +315,10 @@ test("study companion identifies simulated responses and keeps history", async (
     .fill("How is my attendance?");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect(
-    page.getByText(/Demo study companion · scripted response/),
+    page.getByText(/Preview experience · Simulated responses/),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByText(/Demo study companion · scripted response/),
+    page.getByText(/Preview experience · Simulated responses/),
   ).toBeVisible();
 });

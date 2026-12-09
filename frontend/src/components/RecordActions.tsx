@@ -97,7 +97,7 @@ export function RecordActions({
               {error && <Alert severity="error">{error}</Alert>}
               {mode === "delete" ? (
                 <p>
-                  “{record.title}” will be removed from this device’s demo. This
+                  “{record.title}” will be removed from this preview workspace. This
                   cannot be undone.
                 </p>
               ) : (

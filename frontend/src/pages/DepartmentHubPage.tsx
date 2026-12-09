@@ -416,7 +416,7 @@ export function DepartmentHubPage() {
       <PageHeader
         eyebrow="Department hub"
         title="Department showcase"
-        description="Your community for projects, academic progress, alumni connections, discussions, and campus life. All records are illustrative."
+        description="Your community for projects, academic progress, alumni connections, discussions, and campus life."
         actions={
           <>
             <Button component={RouterLink} to="/dashboard" variant="outlined">

@@ -20,7 +20,7 @@ export function EventRegistration({ title }: { title: string }) {
         )
       }
     >
-      {joined ? "Registered · Cancel RSVP" : "RSVP in demo"}
+      {joined ? "Registered · Cancel RSVP" : "RSVP"}
     </Button>
   );
 }

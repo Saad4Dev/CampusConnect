@@ -21,7 +21,7 @@ export function DemoApplication({ id }: { id: number }) {
           disabled={applied}
           onClick={() => setApplications([...applications, id])}
         >
-          {applied ? "Demo application submitted" : "Apply in demo"}
+          {applied ? "Application saved" : "Try application"}
         </Button>
         <Button
           variant="outlined"
@@ -39,7 +39,7 @@ export function DemoApplication({ id }: { id: number }) {
       </div>
       {applied && (
         <Alert severity="success" sx={{ mt: 1 }}>
-          Saved on this device. No application was sent to an employer.
+          Preview application saved on this device; not submitted to the employer.
         </Alert>
       )}
     </div>

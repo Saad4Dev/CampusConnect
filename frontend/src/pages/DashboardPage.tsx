@@ -69,7 +69,7 @@ export function DashboardPage() {
     {
       label: staff ? "Student attendance" : "My attendance",
       value: `${summary.attendancePercentage}%`,
-      hint: staff ? "Across the demo student cohort" : "Semester attendance",
+      hint: staff ? "Across the student cohort" : "Semester attendance",
       icon: GraduationCap,
       color: "green",
       path: "/attendance",

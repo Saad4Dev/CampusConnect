@@ -384,7 +384,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <label>
               Explore as{" "}
               <select
-                aria-label="Demo role"
+                aria-label="Preview role"
                 value={user?.role}
                 disabled={switching}
                 onChange={async (e) => {
@@ -426,7 +426,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span>
             {DEMO_MODE
-              ? "Illustrative institution"
+              ? "Sample campus data"
               : "Institution workspace"}
           </span>
         </footer>

@@ -14,7 +14,7 @@ const routes = [
 async function enter(page: Page, role = "Student") {
   await page.goto("/login");
   await page.getByRole("button", { name: role, exact: true }).click();
-  await page.getByRole("button", { name: "Explore Demo", exact: true }).click();
+  await page.getByRole("button", { name: "Explore Preview", exact: true }).click();
   await expect(page.locator("#main-content h1")).toBeVisible();
 }
 for (const theme of ["dark", "light"])
@@ -55,7 +55,7 @@ test("staff attendance is paginated, searchable and filtered", async ({
   await expect(page.getByText(/Page 2 of/)).toBeVisible();
   await page
     .getByRole("textbox", { name: "Search attendance" })
-    .fill("Aarav Sharma");
+    .fill("Saad Shaikh");
   await expect(page.getByText(/30 matching records/)).toBeVisible();
   await page.getByRole("combobox", { name: "Attendance status" }).click();
   await page.getByRole("option", { name: "Absent", exact: true }).click();
@@ -143,7 +143,7 @@ test("direct campus link resumes after demo authentication", async ({
   page,
 }) => {
   await page.goto("/resources");
-  await page.getByRole("button", { name: "Explore Demo", exact: true }).click();
+  await page.getByRole("button", { name: "Explore Preview", exact: true }).click();
   await expect(page).toHaveURL(/resources/);
   await expect(page.locator("#main-content h1")).toHaveText("Resource center");
 });
@@ -249,7 +249,7 @@ test("staff resources and opportunities publish, persist and delete", async ({
 });
 test('sign-in is accessible in both appearance modes',async({page})=>{
   for(const mode of ['dark','light']){
-    await page.goto('/login');await page.evaluate(mode=>localStorage.setItem('campusconnect_theme',JSON.stringify(mode)),mode);await page.reload();await expect(page.getByRole('button',{name:'Explore Demo',exact:true})).toBeVisible()
+    await page.goto('/login');await page.evaluate(mode=>localStorage.setItem('campusconnect_theme',JSON.stringify(mode)),mode);await page.reload();await expect(page.getByRole('button',{name:'Explore Preview',exact:true})).toBeVisible()
     const r=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(r.violations.map(v=>v.id),mode).toEqual([])
   }
 })

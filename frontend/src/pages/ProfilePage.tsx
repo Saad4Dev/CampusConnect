@@ -139,7 +139,7 @@ export function ProfilePage() {
             subtitle="A quick summary of how the portal protects your account"
           >
             <Stack spacing={1.5}>
-              <Chip icon={<CheckCircle />} label={DEMO_MODE ? "Local demo session · simulated access" : "JWT authentication enabled"} color="secondary" />
+              <Chip icon={<CheckCircle />} label={DEMO_MODE ? "Preview session · Saved on this device" : "JWT authentication enabled"} color="secondary" />
               <Chip icon={<AutoAwesome />} label="Role-based navigation" variant="outlined" />
               <Chip icon={<Campaign />} label="Notices, events, and updates" variant="outlined" />
               <Chip icon={<MenuBook />} label="Resources and study material" variant="outlined" />
