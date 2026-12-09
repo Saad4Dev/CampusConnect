@@ -76,7 +76,7 @@ function AttendanceBarChart({ data }: { data: AttendanceSummary[] }) {
               className={
                 item.percentage < 75
                   ? "attendance-fill below-target"
-                  : "attendance-fill"
+                  : item.percentage < 80 ? "attendance-fill near-target" : "attendance-fill"
               }
               style={{ width: `${Math.min(item.percentage, 100)}%`, animationDelay: `${index * 0.1}s` }}
             />

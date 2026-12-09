@@ -22,6 +22,9 @@ import { formatDate, humanize } from "../lib/format";
 import type { AttendanceSummary, DashboardSummary } from "../types";
 export function DashboardPage() {
   const { user } = useAuth();
+  const nameParts = user?.fullName.trim().split(/\s+/) ?? [];
+  const hasTitle = /^(Dr\.?|Prof\.?|Professor|Mr\.?|Mrs\.?|Ms\.?)$/i.test(nameParts[0] ?? "");
+  const greetingName = nameParts.slice(0, hasTitle ? 2 : 1).join(" ");
   const [summary, setSummary] = useState<DashboardSummary | null>(null),
     [analytics, setAnalytics] = useState<AttendanceSummary[]>([]),
     [error, setError] = useState("");
@@ -104,7 +107,7 @@ export function DashboardPage() {
         <div>
           <p className="eyebrow">YOUR CAMPUS AT A GLANCE</p>
           <h1>
-            Welcome back, {user?.fullName.split(" ")[0]}{" "}
+            Welcome back, {greetingName}{" "}
             <span className="wave">✦</span>
           </h1>
           <p>Here’s what’s happening in your corner of campus.</p>

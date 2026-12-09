@@ -667,8 +667,15 @@
 :root[data-theme=light] .workspace-content .MuiChip-root:not(.MuiChip-colorSecondary):not(.MuiChip-colorPrimary){color:#31573f!important}
 @keyframes campus-fill-horizontal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes campus-fill-vertical { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.attendance-fill { transform-origin: left center; animation: campus-fill-horizontal 1.25s cubic-bezier(.22,1,.36,1) both; }
-.chart-bar { animation: campus-fill-vertical 1.25s cubic-bezier(.22,1,.36,1) both; }
+.attendance-fill { transform-origin: left center; animation: campus-fill-horizontal 1.25s cubic-bezier(.333333,1,.666667,1) both; }
+.chart-bar { animation: campus-fill-vertical 1.25s cubic-bezier(.333333,1,.666667,1) both; }
 @media (prefers-reduced-motion: reduce) { .attendance-fill, .chart-bar { animation: none; transform: none; } }
 
 .demo-strip { justify-content: flex-end; }
+
+/* The cubic ease-out matches the percentage counters frame for frame. */
+.subject-attendance-label > span { font-variant-numeric: tabular-nums; }
+.attendance-fill.near-target { background: #dd9d67; }
+.attendance-fill.below-target { background: #e78585; }
+.timetable-class.is-current { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.timetable-live-status { display: inline-block; margin-left: 8px; color: var(--accent); font-weight: 650; font-size: 11px; letter-spacing: 0; text-transform: none; }

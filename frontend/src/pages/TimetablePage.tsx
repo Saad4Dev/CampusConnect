@@ -17,6 +17,11 @@ const days = [
   "SUNDAY",
 ];
 export function TimetablePage() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [selectedDay, setSelectedDay] = useState("TODAY");
   const [entries, setEntries] = useState<TimetableEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,6 +59,10 @@ export function TimetablePage() {
       ).sort(([a], [b]) => days.indexOf(a) - days.indexOf(b)),
     [entries],
   );
+  const today = now.toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
+  const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const nextClass = entries.filter(e => e.dayOfWeek === today && e.startTime.slice(0, 5) > time).sort((a,b) => a.startTime.localeCompare(b.startTime))[0];
+  const classStatus = (entry: TimetableEntry) => entry.dayOfWeek === today && entry.startTime.slice(0, 5) <= time && entry.endTime.slice(0, 5) > time ? "In progress" : entry.id === nextClass?.id ? "Up next" : "";
   const hours = entries.reduce((sum, e) => {
     const minutes = (time: string) =>
       Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
@@ -126,7 +135,7 @@ export function TimetablePage() {
                     .sort((a, b) => a.startTime.localeCompare(b.startTime))
                     .map((entry) => (
                       <article
-                        className={`timetable-class ${entry.type.toLowerCase()}`}
+                        className={`timetable-class ${entry.type.toLowerCase()} ${classStatus(entry) === "In progress" ? "is-current" : ""}`}
                         key={entry.id}
                       >
                         <div className="timetable-time">
@@ -139,6 +148,7 @@ export function TimetablePage() {
                         <div className="timetable-course">
                           <span className="timetable-type">
                             {humanize(entry.type)}
+                            {classStatus(entry) && <span className="timetable-live-status">{classStatus(entry)}</span>}
                           </span>
                           <h3>{entry.title}</h3>
                           {entry.title !== entry.subjectName && (
